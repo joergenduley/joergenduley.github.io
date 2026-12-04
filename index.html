@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8"><meta name="glean-text-binding" content="yjs"><script data-glean-runtime="text-binding">
+(() => {
+  const runtimeKey = Symbol.for("glean.text-binding.runtime");
+  const connectionKey = Symbol.for("glean.text-binding.connection");
+  if (window.GleanText || window[runtimeKey]) return;
+
+  // Same page-level decision as the host: the Yjs editor owns the whole page only when
+  // collaborative text editing is on and bind-text wrote its marker.
+  if (
+    window.GleanBridge?.getParams?.().get("collab") !== "1" ||
+    !document.head?.querySelector('meta[name="glean-text-binding"][content="yjs"]')
+  )
+    return;
+
+  const collaboration = window.GleanBridge?.collaboration;
+  const state = { bound: false, connection: undefined };
+  window[runtimeKey] = state;
+
+  if (collaboration && typeof collaboration.connect === "function") {
+    let connection = collaboration[connectionKey];
+    if (!connection) {
+      const originalConnect = collaboration.connect;
+      connection = {
+        connected: false,
+        doc: undefined,
+        provider: undefined,
+        bridgedDocs: new WeakSet(),
+      };
+      collaboration.connect = function (doc, ...args) {
+        if (connection.connected) {
+          if (doc === connection.doc) return connection.provider;
+          if (!connection.bridgedDocs.has(doc)) {
+            const { Y } = collaboration;
+            const bridgeOrigin = Symbol("glean-text-doc-bridge");
+            const textDoc = connection.doc;
+            Y.applyUpdate(doc, Y.encodeStateAsUpdate(textDoc), bridgeOrigin);
+            Y.applyUpdate(textDoc, Y.encodeStateAsUpdate(doc), bridgeOrigin);
+            textDoc.on("update", (update, origin) => {
+              if (origin !== bridgeOrigin) {
+                Y.applyUpdate(doc, update, bridgeOrigin);
+              }
+            });
+            doc.on("update", (update, origin) => {
+              if (origin !== bridgeOrigin) {
+                Y.applyUpdate(textDoc, update, bridgeOrigin);
+              }
+            });
+            connection.bridgedDocs.add(doc);
+          }
+          return connection.provider;
+        }
+
+        const provider = Reflect.apply(originalConnect, this, [doc, ...args]);
+        connection.connected = true;
+        connection.doc = doc;
+        connection.provider = provider;
+        return provider;
+      };
+      Object.defineProperty(collaboration, connectionKey, {
+        value: connection,
+      });
+    }
+    state.connection = connection;
+  }
+
+  const start = () => {
+    if (state.bound) return;
+    state.bound = true;
+
+    const allFields = Array.from(
+      document.querySelectorAll("[data-glean-edit-id]"),
+    );
+
+    if (!collaboration || typeof collaboration.connect !== "function") return;
+
+    if (!state.connection?.connected) {
+      collaboration.connect(new collaboration.Y.Doc());
+    }
+
+    const { doc, provider } = state.connection;
+    if (!doc || !provider) return;
+
+    const { Y } = collaboration;
+    const text = doc.getMap("glean:text");
+    const textSource = doc.getMap("glean:textSource");
+    const localOrigin = Symbol("glean-text-input");
+    const editIdOf = (field) => field.getAttribute("data-glean-edit-id");
+    // The nearest non-empty data-glean-id, as comment anchors record it.
+    const stableHostIdOf = (field) => {
+      for (let node = field; node && node !== document.body; node = node.parentElement) {
+        const id = node.getAttribute("data-glean-id");
+        if (id) return id;
+      }
+      return undefined;
+    };
+    const boundIds = new Set();
+    const fields = allFields.filter((field) => {
+      const id = editIdOf(field);
+      if (
+        !id ||
+        boundIds.has(id) ||
+        field.closest(
+          "a, button, input, select, textarea, [data-skip-annotation]",
+        )
+      )
+        return false;
+      boundIds.add(id);
+      return true;
+    });
+    const leafFields = new Set(
+      fields.filter((field) => !field.querySelector("*")),
+    );
+    const isLeaf = (field) => leafFields.has(field);
+    let undoManager;
+
+    window.GleanText = { doc, provider };
+
+    const observedTexts = new WeakMap();
+    const safeBlockHtml = (html) => {
+      const template = document.createElement("template");
+      template.innerHTML = html;
+      const allowed = new Set(
+        "b strong i em u s mark small sub sup code span a br abbr cite q time kbd var del ins".split(
+          " ",
+        ),
+      );
+      for (const element of template.content.querySelectorAll("*")) {
+        if (!allowed.has(element.tagName.toLowerCase())) return undefined;
+        for (const attribute of [...element.attributes]) {
+          const name = attribute.name.toLowerCase();
+          if (name.startsWith("on")) return undefined;
+          if (name === "href" || name === "src") {
+            const value = attribute.value.trim();
+            if (value.startsWith("#")) continue;
+            try {
+              const protocol = new URL(value, document.baseURI).protocol;
+              if (!["http:", "https:", "mailto:"].includes(protocol))
+                return undefined;
+            } catch {
+              return undefined;
+            }
+          }
+        }
+      }
+      return template.innerHTML;
+    };
+    const sourceDefaults = new Map();
+    for (const field of fields) {
+      const id = editIdOf(field);
+      const value = isLeaf(field)
+        ? (field.textContent ?? "")
+        : safeBlockHtml(field.innerHTML);
+      if (value !== undefined) sourceDefaults.set(id, value);
+    }
+    const textOffset = (field, node, offset) => {
+      if (node !== field && !field.contains(node)) return undefined;
+      const range = document.createRange();
+      range.selectNodeContents(field);
+      range.setEnd(node, offset);
+      return range.toString().length;
+    };
+    const transformOffset = (offset, delta) => {
+      let oldPosition = 0;
+      let transformed = offset;
+      for (const operation of delta) {
+        if (typeof operation.retain === "number")
+          oldPosition += operation.retain;
+        if (typeof operation.insert === "string" && oldPosition <= offset) {
+          transformed += operation.insert.length;
+        }
+        if (typeof operation.delete === "number") {
+          if (oldPosition < offset) {
+            const removedBeforeOffset = Math.min(
+              operation.delete,
+              offset - oldPosition,
+            );
+            transformed -= removedBeforeOffset;
+          }
+          oldPosition += operation.delete;
+        }
+      }
+      return Math.max(0, transformed);
+    };
+    const renderField = (field) => {
+      const id = editIdOf(field);
+      const value = text.get(id);
+      if (value === undefined) return;
+      // A changed HTML default is not applied until an editor reseeds, so
+      // viewers keep the new default instead of the outdated stored text.
+      if (
+        sourceDefaults.has(id) &&
+        textSource.has(id) &&
+        textSource.get(id) !== sourceDefaults.get(id)
+      )
+        return;
+      if (
+        isLeaf(field) &&
+        value instanceof Y.Text &&
+        field.textContent !== value.toString()
+      ) {
+        field.textContent = value.toString();
+      } else if (!isLeaf(field) && typeof value === "string") {
+        const safe = safeBlockHtml(value);
+        if (safe !== undefined && field.innerHTML !== safe)
+          field.innerHTML = safe;
+      }
+    };
+    const render = (onlyField, force = false) => {
+      for (const field of fields) {
+        if (onlyField && field !== onlyField) continue;
+        if (!force && field === document.activeElement) continue;
+        renderField(field);
+      }
+    };
+    const observeLeafText = (field) => {
+      const value = text.get(editIdOf(field));
+      const observed = observedTexts.get(field);
+      if (
+        !isLeaf(field) ||
+        !(value instanceof Y.Text) ||
+        observed?.value === value
+      )
+        return;
+      if (observed) observed.value.unobserve(observed.listener);
+      const listener = (event) => {
+        if (text.get(editIdOf(field)) !== value) return;
+        if (event.transaction.origin === localOrigin) return;
+        const next = value.toString();
+        if (field !== document.activeElement) {
+          field.textContent = next;
+          return;
+        }
+        const selection = document.getSelection();
+        const anchor =
+          selection?.anchorNode &&
+          textOffset(field, selection.anchorNode, selection.anchorOffset);
+        const focus =
+          selection?.focusNode &&
+          textOffset(field, selection.focusNode, selection.focusOffset);
+        if (anchor === undefined || focus === undefined) {
+          field.textContent = next;
+          return;
+        }
+        const anchorOffset = Math.min(
+          next.length,
+          transformOffset(anchor, event.delta),
+        );
+        const focusOffset = Math.min(
+          next.length,
+          transformOffset(focus, event.delta),
+        );
+        field.textContent = next;
+        const textNode =
+          field.firstChild ?? field.appendChild(document.createTextNode(""));
+        selection.setBaseAndExtent(
+          textNode,
+          anchorOffset,
+          textNode,
+          focusOffset,
+        );
+      };
+      observedTexts.set(field, { listener, value });
+      value.observe(listener);
+    };
+
+    const hasEditRole = () =>
+      provider.synced &&
+      ["owner", "editor"].includes(provider.connectionContext?.role) &&
+      provider.connectionContext?.canEdit === true;
+
+    const canEdit = () =>
+      hasEditRole() &&
+      document.documentElement.getAttribute(
+        "data-glean-html-annotation-mode",
+      ) === "true" &&
+      document.documentElement.getAttribute("data-glean-html-edit-tool") ===
+        "true";
+
+    const updateAccess = () => {
+      const editable = canEdit();
+      fields.forEach((field) => {
+        const id = editIdOf(field);
+        if (editable && sourceDefaults.has(id)) {
+          field.setAttribute("contenteditable", "plaintext-only");
+        } else {
+          if (field === document.activeElement && field instanceof HTMLElement)
+            field.blur();
+          field.removeAttribute("contenteditable");
+        }
+      });
+      presence?.schedule();
+    };
+
+    // Other editors' carets. The local selection is published to Yjs awareness
+    // as relative positions in the field's Y.Text, so it stays put under their
+    // edits, and is drawn into a fixed overlay while this user is in Edit mode.
+    const presence = (() => {
+      const awareness = provider.awareness;
+      if (!awareness) return;
+      const cursorKey = "glean:textCursor";
+      const fieldById = new Map(fields.map((field) => [editIdOf(field), field]));
+      let layer;
+      let frame;
+
+      const publish = () => {
+        const field = document.activeElement;
+        const selection = document.getSelection();
+        const context = provider.connectionContext;
+        let cursor = null;
+        if (canEdit() && context && isLeaf(field) && selection?.anchorNode) {
+          const value = text.get(editIdOf(field));
+          const anchor = textOffset(field, selection.anchorNode, selection.anchorOffset);
+          const head = textOffset(field, selection.focusNode, selection.focusOffset);
+          if (
+            value instanceof Y.Text &&
+            anchor !== undefined &&
+            head !== undefined &&
+            field.textContent === value.toString()
+          ) {
+            const at = (index) =>
+              Y.relativePositionToJSON(
+                Y.createRelativePositionFromTypeIndex(value, index),
+              );
+            cursor = {
+              id: editIdOf(field),
+              anchor: at(anchor),
+              head: at(head),
+              name: context.userName,
+              color: context.userColor,
+              // Lets the host's presence avatars scroll to this caret, revealing its stable host first when a
+              // viewer's page hides or has not rendered the field.
+              userId: context.userId,
+              hostId: stableHostIdOf(field),
+            };
+          }
+        }
+        const current = awareness.getLocalState()?.[cursorKey] ?? null;
+        if (JSON.stringify(current) !== JSON.stringify(cursor))
+          awareness.setLocalStateField(cursorKey, cursor);
+      };
+
+      // Leaf fields hold only text nodes, so a text index maps straight to one.
+      const pointAt = (field, index) => {
+        for (const node of field.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE) continue;
+          if (index <= node.length) return [node, index];
+          index -= node.length;
+        }
+        return [field, field.childNodes.length];
+      };
+      const indexOf = (value, position) => {
+        const absolute = Y.createAbsolutePositionFromRelativePosition(
+          Y.createRelativePositionFromJSON(position),
+          doc,
+        );
+        return absolute?.type === value ? absolute.index : undefined;
+      };
+      const ensureLayer = () => {
+        if (layer) return layer;
+        const host = document.createElement("div");
+        host.setAttribute("data-skip-annotation", "");
+        host.setAttribute("aria-hidden", "true");
+        host.style.cssText =
+          "all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647";
+        const shadow = host.attachShadow({ mode: "open" });
+        shadow.innerHTML = `<style>
+          div { position: absolute; }
+          .selection { opacity: .2; }
+          .caret { width: 2px; }
+          .label { position: absolute; bottom: 100%; left: -1px; padding: 1px 4px;
+            border-radius: 3px; color: #fff; font: 11px/14px system-ui, sans-serif;
+            white-space: nowrap; }
+        </style>`;
+        layer = document.createElement("div");
+        layer.style.cssText = "position:absolute;inset:0";
+        shadow.append(layer);
+        document.body.append(host);
+        return layer;
+      };
+      const render = () => {
+        layer?.replaceChildren();
+        if (!canEdit()) return;
+        for (const [clientId, state] of awareness.getStates()) {
+          const cursor = state?.[cursorKey];
+          if (clientId === awareness.clientID || !cursor) continue;
+          try {
+            const field = fieldById.get(cursor.id);
+            const value = field && text.get(cursor.id);
+            if (!isLeaf(field) || !(value instanceof Y.Text)) continue;
+            const anchor = indexOf(value, cursor.anchor);
+            const head = indexOf(value, cursor.head);
+            if (anchor === undefined || head === undefined) continue;
+            // Carets inside scrolled or clipped containers stay inside them.
+            const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+            for (let element = field.parentElement; element; element = element.parentElement) {
+              if (getComputedStyle(element).overflow === "visible") continue;
+              const rect = element.getBoundingClientRect();
+              clip.left = Math.max(clip.left, rect.left);
+              clip.top = Math.max(clip.top, rect.top);
+              clip.right = Math.min(clip.right, rect.right);
+              clip.bottom = Math.min(clip.bottom, rect.bottom);
+            }
+            // Peer-controlled: only ever assigned through backgroundColor, which
+            // rejects anything but a color, so it cannot add declarations or URLs.
+            const color = (typeof cursor.color === "string" && cursor.color) || "#2563eb";
+            const draw = (rect, className) => {
+              const left = Math.max(rect.left, clip.left);
+              const top = Math.max(rect.top, clip.top);
+              const right = Math.min(rect.right, clip.right);
+              const bottom = Math.min(rect.bottom, clip.bottom);
+              if (right <= left || bottom <= top) return;
+              const box = document.createElement("div");
+              box.className = className;
+              box.style.cssText = `left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px`;
+              box.style.backgroundColor = color;
+              ensureLayer().append(box);
+              return box;
+            };
+            const range = document.createRange();
+            range.setStart(...pointAt(field, Math.min(anchor, head)));
+            range.setEnd(...pointAt(field, Math.max(anchor, head)));
+            for (const rect of range.getClientRects()) draw(rect, "selection");
+            range.setStart(...pointAt(field, head));
+            range.collapse(true);
+            // An empty field has no text rect; stand at its start edge instead.
+            const at = range.getClientRects()[0] ?? field.getBoundingClientRect();
+            const marker = draw(
+              { left: at.left, top: at.top, right: at.left + 2, bottom: at.bottom },
+              "caret",
+            );
+            if (!marker) continue;
+            const label = document.createElement("span");
+            label.className = "label";
+            label.textContent = cursor.name || "Collaborator";
+            label.style.backgroundColor = color;
+            marker.append(label);
+          } catch {
+            // A peer's cursor may be malformed or refer to text that no longer exists.
+          }
+        }
+      };
+      const schedule = () => {
+        frame ??= requestAnimationFrame(() => {
+          frame = undefined;
+          publish();
+          render();
+        });
+      };
+      awareness.on("change", schedule);
+      for (const type of ["selectionchange", "focusin", "focusout", "scroll"])
+        document.addEventListener(type, schedule, true);
+      window.addEventListener("resize", schedule);
+      return { schedule };
+    })();
+
+    fields.forEach((field) => {
+      field.addEventListener("input", () => {
+        if (!canEdit()) return;
+        const id = editIdOf(field);
+        const next = isLeaf(field)
+          ? (field.textContent ?? "")
+          : safeBlockHtml(field.innerHTML);
+        if (next === undefined) {
+          render();
+          return;
+        }
+        const current = text.get(id);
+        doc.transact(() => {
+          if (current === undefined) {
+            text.set(id, isLeaf(field) ? new Y.Text(next) : next);
+            return;
+          }
+          if (!isLeaf(field)) {
+            text.set(id, next);
+            return;
+          }
+          if (!(current instanceof Y.Text)) return;
+
+          const previous = current.toString();
+          let prefix = 0;
+          while (
+            prefix < previous.length &&
+            prefix < next.length &&
+            previous[prefix] === next[prefix]
+          ) {
+            prefix += 1;
+          }
+
+          let suffix = 0;
+          while (
+            suffix < previous.length - prefix &&
+            suffix < next.length - prefix &&
+            previous[previous.length - 1 - suffix] ===
+              next[next.length - 1 - suffix]
+          ) {
+            suffix += 1;
+          }
+
+          const removed = previous.length - prefix - suffix;
+          const inserted = next.slice(prefix, next.length - suffix);
+          if (removed > 0) current.delete(prefix, removed);
+          if (inserted.length > 0) current.insert(prefix, inserted);
+        }, localOrigin);
+      });
+      field.addEventListener("keydown", (event) => {
+        if (canEdit() && undoManager && (event.metaKey || event.ctrlKey)) {
+          const key = event.key.toLowerCase();
+          if (key === "z") {
+            event.preventDefault();
+            if (event.shiftKey) undoManager.redo();
+            else undoManager.undo();
+            return;
+          }
+          if (key === "y") {
+            event.preventDefault();
+            undoManager.redo();
+            return;
+          }
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          field.blur();
+        }
+      });
+      field.addEventListener("blur", () => render(field, true));
+      field.addEventListener("paste", (event) => {
+        if (!canEdit()) return;
+        event.preventDefault();
+        const value = event.clipboardData?.getData("text/plain") ?? "";
+        document.execCommand("insertText", false, value);
+      });
+    });
+
+    fields.forEach(observeLeafText);
+    text.observeDeep((_events, transaction) => {
+      fields.forEach(observeLeafText);
+      if (transaction.origin !== localOrigin) {
+        render(undefined, transaction.origin === undoManager);
+      }
+      presence?.schedule();
+    });
+    const initialize = () => {
+      if (!provider.synced) return;
+      const changedFields = [];
+      // Viewers render HTML defaults and never seed; the next editor does.
+      if (hasEditRole()) {
+        doc.transact(() => {
+          for (const field of fields) {
+            const id = editIdOf(field);
+            if (!sourceDefaults.has(id)) continue;
+            const value = sourceDefaults.get(id);
+            if (!text.has(id)) {
+              text.set(id, isLeaf(field) ? new Y.Text(value) : value);
+              textSource.set(id, value);
+              continue;
+            }
+            if (!textSource.has(id)) {
+              textSource.set(id, value);
+              continue;
+            }
+            if (textSource.get(id) === value) continue;
+
+            text.set(id, isLeaf(field) ? new Y.Text(value) : value);
+            textSource.set(id, value);
+            changedFields.push(field);
+          }
+        });
+      }
+      undoManager ??= new Y.UndoManager(text, {
+        trackedOrigins: new Set([localOrigin]),
+      });
+      render();
+      changedFields.forEach((field) => render(field, true));
+    };
+    provider.on("sync", (synced) => {
+      if (synced) initialize();
+      updateAccess();
+    });
+    provider.on("connection-context", () => {
+      initialize();
+      updateAccess();
+    });
+
+    if (provider.synced) initialize();
+    updateAccess();
+    new MutationObserver(updateAccess).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: [
+        "data-glean-html-annotation-mode",
+        "data-glean-html-edit-tool",
+      ],
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Joergen Fosseng Duley. Senior Product Leader and Product Builder based in Hong Kong. Case studies across monetisation, AI-native delivery, incubation, and APAC platform scale.">
+  <meta name="glean-artifact-type" content="web_design">
+  <title>Joergen Fosseng Duley | Senior Product Leader &amp; Product Builder</title>
+  <style>
+    :root {
+      --artifact-background: #ffffff;
+      --artifact-background-light: #f1f3f6;
+      --artifact-background-mid: #e9ecf1;
+      --artifact-border-light: #e3e6ec;
+      --artifact-border-dark: #cdd2db;
+      --artifact-primary-brand: #3559e6;
+      --artifact-primary-highlight: #0d0f14;
+      --artifact-primary-hover: #2442b8;
+      --artifact-primary-on-brand: #ffffff;
+      --artifact-selected: #eaeefc;
+      --artifact-text-primary: #11141a;
+      --artifact-text-secondary: #5c6470;
+      --artifact-text-highlight: #e8eefc;
+      --artifact-positive-background: #e8f6ee;
+      --artifact-positive-text: #11141a;
+      --artifact-positive: #159a6a;
+      --artifact-negative: #dc4c4c;
+    }
+
+    html[data-theme='dark'] {
+      --artifact-background: #0a0b0e;
+      --artifact-background-light: #121419;
+      --artifact-background-mid: #181b22;
+      --artifact-border-light: #23262e;
+      --artifact-border-dark: #343844;
+      --artifact-primary-brand: #6a92ff;
+      --artifact-primary-highlight: #f5f7fb;
+      --artifact-primary-hover: #88a8ff;
+      --artifact-primary-on-brand: #0a0b0e;
+      --artifact-selected: #1a2030;
+      --artifact-text-primary: #eef0f4;
+      --artifact-text-secondary: #9aa0ad;
+      --artifact-text-highlight: #14213d;
+      --artifact-positive-background: #0e2a1d;
+      --artifact-positive-text: #c8f5da;
+      --artifact-positive: #46d39a;
+      --artifact-negative: #ff6b6b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--artifact-background);
+      color: var(--artifact-text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--artifact-primary-brand);
+      text-decoration: none;
+      transition: color 0.18s ease;
+    }
+
+    a:hover, a:focus-visible {
+      color: var(--artifact-primary-hover);
+      outline: none;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--artifact-primary-brand);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      color: var(--artifact-text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: clamp(2.35rem, 6vw, 4.35rem);
+      font-weight: 300;
+      line-height: 1.05;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 3.6vw, 2.5rem);
+      font-weight: 400;
+      line-height: 1.12;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .eyebrow {
+      font-family: "SF Mono", "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--artifact-text-secondary);
+    }
+
+    .mono {
+      font-family: "SF Mono", "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
+      font-size: 13px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--artifact-background);
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--artifact-text-primary);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      color: var(--artifact-text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--artifact-text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle {
+      appearance: none;
+      background-color: var(--artifact-background-light);
+      color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--artifact-background-mid);
+      border-color: var(--artifact-border-dark);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      padding: 88px 0 64px;
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .hero-eyebrow {
+      margin-bottom: 24px;
+      color: var(--artifact-primary-brand);
+    }
+
+    .hero-title {
+      max-width: 860px;
+      margin-bottom: 28px;
+    }
+
+    .hero-summary {
+      max-width: 680px;
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--artifact-text-secondary);
+      margin-bottom: 36px;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 6px;
+      background-color: var(--artifact-primary-brand);
+      color: var(--artifact-primary-on-brand);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--artifact-primary-brand);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-primary:hover, .btn-primary:focus-visible {
+      background-color: var(--artifact-primary-hover);
+      border-color: var(--artifact-primary-hover);
+      color: var(--artifact-primary-on-brand);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 6px;
+      background-color: var(--artifact-background);
+      color: var(--artifact-text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--artifact-border-dark);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary:hover, .btn-secondary:focus-visible {
+      background-color: var(--artifact-background-light);
+      color: var(--artifact-text-primary);
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      padding-top: 36px;
+      border-top: 1px solid var(--artifact-border-light);
+    }
+
+    .signal-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .signal-value {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--artifact-text-primary);
+    }
+
+    .signal-label {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--artifact-text-secondary);
+    }
+
+    .page-section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 44px;
+      max-width: 720px;
+    }
+
+    .section-intro {
+      color: var(--artifact-text-secondary);
+      font-size: 16px;
+    }
+
+    .case-list {
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .case-study {
+      background-color: var(--artifact-background-light);
+      color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 8px;
+      padding: 36px;
+    }
+
+    .case-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--artifact-border-light);
+      flex-wrap: wrap;
+    }
+
+    .case-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 680px;
+    }
+
+    .case-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 4px;
+      background-color: var(--artifact-positive-background);
+      color: var(--artifact-positive-text);
+      border: 1px solid var(--artifact-border-light);
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .case-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 36px;
+    }
+
+    .case-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .case-block-wide {
+      grid-column: 1 / -1;
+      padding-top: 20px;
+      border-top: 1px solid var(--artifact-border-light);
+    }
+
+    .case-label {
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--artifact-text-secondary);
+    }
+
+    .case-text {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--artifact-text-primary);
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .principle-card {
+      padding: 28px;
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 8px;
+      background-color: var(--artifact-background);
+      color: var(--artifact-text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .principle-card p {
+      font-size: 15px;
+      color: var(--artifact-text-secondary);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 0;
+      border-top: 1px solid var(--artifact-border-light);
+    }
+
+    .timeline-row:last-child {
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .timeline-period {
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 12px;
+      color: var(--artifact-text-secondary);
+      padding-top: 4px;
+    }
+
+    .timeline-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-org {
+      font-size: 14px;
+      color: var(--artifact-primary-brand);
+      font-weight: 500;
+    }
+
+    .timeline-desc {
+      font-size: 15px;
+      color: var(--artifact-text-secondary);
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .template-card {
+      padding: 28px;
+      background-color: var(--artifact-background-light);
+      color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .template-card p {
+      font-size: 15px;
+      color: var(--artifact-text-secondary);
+    }
+
+    .template-status {
+      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--artifact-primary-brand);
+    }
+
+    .contact-band {
+      margin: 76px 0 64px;
+      padding: 48px 40px;
+      border-radius: 8px;
+      background-color: var(--artifact-text-highlight);
+      color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .contact-copy {
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-copy p {
+      color: var(--artifact-text-secondary);
+      font-size: 16px;
+    }
+
+    .contact-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      padding: 0 0 48px;
+      color: var(--artifact-text-secondary);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media screen and (max-width: 860px) {
+      .signal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .case-body,
+      .principles-grid,
+      .templates-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media screen and (max-width: 540px) {
+      .hero {
+        padding: 56px 0 48px;
+      }
+
+      .page-section {
+        padding: 56px 0;
+      }
+
+      .case-study {
+        padding: 24px;
+      }
+
+      .contact-band {
+        padding: 32px 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      body {
+        margin: 0;
+        padding: 0.4in 0.6in;
+        background: #fff;
+        color: #11141a;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .container, main {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+
+      .topbar {
+        position: static !important;
+      }
+
+      .theme-toggle, button, [role="button"], .interactive-only {
+        display: none !important;
+      }
+
+      section, .case-study, .principle-card, .template-card, .timeline-row, .contact-band {
+        break-inside: avoid;
+      }
+
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      @page { size: auto !important; }
+    }
+  </style>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;67907752eb724a39834c169853bdf9f8.1&quot;,&quot;generated_at&quot;:&quot;2026-12-04T05:03:32Z&quot;,&quot;model&quot;:&quot;Glean Assistant 573.49&quot;}"></head>
+<body>
+  <header class="topbar" data-glean-id="site-topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" data-glean-id="site-brand">Joergen Duley</a>
+      <nav class="nav-links" aria-label="Primary navigation" data-glean-id="site-nav" data-glean-edit-id="t-b7fa19a0">
+        <a href="#case-studies">Case Studies</a>
+        <a href="#how-i-work">How I Work</a>
+        <a href="#experience">Experience</a>
+        <a href="#templates">Templates</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme" data-skip-annotation="">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" data-glean-id="hero-section">
+      <p class="eyebrow hero-eyebrow" data-glean-id="hero-eyebrow" data-glean-edit-id="t-2f27f2bb">Senior Product Leader / Product Builder / Hong Kong &amp; APAC</p>
+      <h1 class="hero-title" data-glean-id="hero-title" data-glean-edit-id="t-07f0e672">Turning complex systems into measurable product growth.</h1>
+      <p class="hero-summary" data-glean-id="hero-summary" data-glean-edit-id="t-ff827127">
+        I am a hands-on Senior Product Leader with 9+ years scaling monetisation, platforms, and AI-enabled products across APAC marketplaces, fintech, and startups. My focus is stepping into ambiguous problems, cutting unnecessary scope so engineers ship faster, and pairing calm cross-functional execution with data and practical AI workflows.
+      </p>
+      <div class="cta-row" data-glean-id="hero-cta-row" data-glean-edit-id="t-be9ddcba">
+        <a class="btn-primary" href="https://www.linkedin.com/in/jfduley/" rel="noopener noreferrer">Connect on LinkedIn</a>
+        <a class="btn-secondary" href="#case-studies">Explore case studies</a>
+        <a class="btn-secondary" href="https://github.com/joergenduley" rel="noopener noreferrer">GitHub</a>
+      </div>
+
+      <div class="signal-grid" data-glean-id="hero-signals">
+        <div class="signal-item" data-glean-id="signal-revenue" data-glean-edit-id="t-72716431">
+          <span class="signal-value">2.8x</span>
+          <span class="signal-label">Control revenue in paid-upgrade rollout, earning executive approval to scale</span>
+        </div>
+        <div class="signal-item" data-glean-id="signal-velocity" data-glean-edit-id="t-9ee3497a">
+          <span class="signal-value">2 mo to 3 wk</span>
+          <span class="signal-label">Build-ready cycle time cut via spec-driven development and Cursor prototyping</span>
+        </div>
+        <div class="signal-item" data-glean-id="signal-scale" data-glean-edit-id="t-d3e1f784">
+          <span class="signal-value">1.5M+ MAU</span>
+          <span class="signal-label">Scaled both SEEK Career Hub (incubation to core) and Vipps (7x profit)</span>
+        </div>
+        <div class="signal-item" data-glean-id="signal-mobile" data-glean-edit-id="t-1a474a22">
+          <span class="signal-value">+53% YoY</span>
+          <span class="signal-label">Mobile app MAU growth across 6 APAC markets and 26+ A/B experiments</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="case-studies" class="page-section" data-glean-id="case-studies-section">
+      <div class="section-head">
+        <p class="eyebrow" data-glean-edit-id="t-dd5a1b9d">Selected Work</p>
+        <h2 data-glean-id="case-studies-heading" data-glean-edit-id="t-71d0d1eb">Five product case studies</h2>
+        <p class="section-intro" data-glean-edit-id="t-dd3b357e">
+          Each case study uses a five-part product leadership frame covering context, constraints, trade-offs, execution craft, and outcome. All figures use relative lifts and public-safe scale to respect employer confidentiality.
+        </p>
+      </div>
+
+      <div class="case-list">
+        <article class="case-study" data-glean-id="case-paid-upgrades">
+          <div class="case-header">
+            <div class="case-meta">
+              <p class="eyebrow" data-glean-edit-id="t-d6849ad2">Commercial Turnaround / Lifecycle Monetisation</p>
+              <h3 data-glean-edit-id="t-aa95e7c6">Unblocking a stalled paid-upgrade initiative across APAC marketplaces</h3>
+            </div>
+            <span class="case-badge" data-glean-edit-id="t-7405ceee">2.8x control revenue</span>
+          </div>
+          <div class="case-body">
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-0d82d761">Context and problem</span>
+              <p class="case-text" data-glean-edit-id="t-08aca2d8">A high-value paid-upgrade opportunity had stalled between discovery and commercial launch. Teams struggled to align on pricing mechanics, legal constraints, and what proof was needed before investing engineering capacity.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-98bd460e">Scope and constraints</span>
+              <p class="case-text" data-glean-edit-id="t-fd5b1f38">Led a 10 to 15 person cross-functional squad while coordinating Engineering, Pricing, Legal, Commercial, and GTM across regional APAC markets with strict revenue guardrails.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-1b78cd99">Insight and trade-offs</span>
+              <p class="case-text" data-glean-edit-id="t-4125d0db">Instead of building bespoke flows for every entry point, I cut scope to one reusable upgrade flow backed by feature-based eligibility and cloud messaging events, letting us test two pricing models without multiplying engineering debt.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-8f060113">Execution and craft</span>
+              <p class="case-text" data-glean-edit-id="t-46d832bd">Structured clear hypothesis narratives so stakeholders agreed on decision criteria upfront, ran two live experiments across pricing models, and built the opportunity sizing case for the executive steering committee.</p>
+            </div>
+            <div class="case-block case-block-wide">
+              <span class="case-label" data-glean-edit-id="t-bf02ecef">Outcome and lesson</span>
+              <p class="case-text" data-glean-edit-id="t-87bc54fc">Beat adoption targets by 30% while delivering 2.8x control revenue, winning executive steering committee approval to scale. Leadership invited me to share the hypothesis storytelling format across Product, where it was adopted into the Product training library. Lesson: crisp trade-offs and upfront decision gates unblock stalled teams faster than bigger roadmaps.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-study" data-glean-id="case-hirer-strategy">
+          <div class="case-header">
+            <div class="case-meta">
+              <p class="eyebrow" data-glean-edit-id="t-5ab3be70">Strategy &amp; Data / Freemium Conversion</p>
+              <h3 data-glean-edit-id="t-f4ece136">Shifting company monetisation focus from ad-level to hirer-level conversion</h3>
+            </div>
+            <span class="case-badge" data-glean-edit-id="t-aa84f5dc">Adopted as company goal</span>
+          </div>
+          <div class="case-body">
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-55f56da7">Context and problem</span>
+              <p class="case-text" data-glean-edit-id="t-5e994b34">Teams were optimising conversion at the individual job-ad level, creating fragmented experiments and missed opportunities to move free hirers to their first paid purchase.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-71482b69">Scope and constraints</span>
+              <p class="case-text" data-glean-edit-id="t-1bfbce6e">Multiple product domains owned separate touchpoints across onboarding, ad posting, and lifecycle messaging across Hong Kong, Singapore, and Malaysia with zero-tolerance guardrails on marketplace health.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-06bd1716">Insight and trade-offs</span>
+              <p class="case-text" data-glean-edit-id="t-e559701a">Hands-on behavioural analysis in Databricks paired with freemium benchmarking showed that measuring conversion at the hirer lifecycle level exposed clearer leverage points than isolated ad-level tweaks. We deprioritised low-leverage surface edits to focus on high-intent triggers.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-cc17ea3a">Execution and craft</span>
+              <p class="case-text" data-glean-edit-id="t-02fe211a">Facilitated cross-domain workshops to build shared language around hirer-level conversion, combined interviews and surveys with behavioural cohorts, and shipped 4+ controlled experiments including lifecycle email triggers.</p>
+            </div>
+            <div class="case-block case-block-wide">
+              <span class="case-label" data-glean-edit-id="t-55106482">Outcome and lesson</span>
+              <p class="case-text" data-glean-edit-id="t-aee5d3d2">Hirer-level conversion was adopted as a company goal, and the resulting experiments ran with zero guardrail breaches, including email triggers lifting conversion 10% versus control. Lesson: changing the unit of measurement often unlocks more alignment than proposing another feature.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-study" data-glean-id="case-ai-delivery">
+          <div class="case-header">
+            <div class="case-meta">
+              <p class="eyebrow" data-glean-edit-id="t-1012585c">AI-Native Delivery / Product Craft</p>
+              <h3 data-glean-edit-id="t-ad6b7c74">Cutting build-ready cycle time from 2 months to 3 weeks with SDD and Cursor</h3>
+            </div>
+            <span class="case-badge" data-glean-edit-id="t-92b209bd">2 mo to 3 wk | +16% lift</span>
+          </div>
+          <div class="case-body">
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-2bb71bb1">Context and problem</span>
+              <p class="case-text" data-glean-edit-id="t-f96589af">Moving an initiative from rough concept to build-ready engineering specifications routinely took up to two months due to back-and-forth across static docs, edge-case gaps, and delayed design handoffs.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-328e4bb3">Scope and constraints</span>
+              <p class="case-text" data-glean-edit-id="t-e49ca925">Needed an AI-assisted workflow that engineers genuinely trusted in production, maintained human user validation, and worked within enterprise governance across live monetisation initiatives.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-963a9e32">Insight and trade-offs</span>
+              <p class="case-text" data-glean-edit-id="t-6dbf9be9">Rather than using AI to generate longer PRDs, we treated structured GitHub specifications and clickable HTML prototypes as the shared source of truth, surfacing edge cases in days instead of sprints.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-3066a106">Execution and craft</span>
+              <p class="case-text" data-glean-edit-id="t-dfe9aabe">Piloted spec-driven development (SDD) across 3+ initiatives, co-authored GitHub AI specification standards with engineering, built human-validated Cursor HTML prototypes, and shipped ML-powered dynamic value prompts.</p>
+            </div>
+            <div class="case-block case-block-wide">
+              <span class="case-label" data-glean-edit-id="t-55dfb6f5">Outcome and lesson</span>
+              <p class="case-text" data-glean-edit-id="t-d0d892b1">Compressed discovery-to-build-ready time from 2 months to 3 weeks while lifting conversion 16% versus control with ML dynamic value prompts. Lesson: AI speeds up product delivery most when it tightens the feedback loop between PM, design, and engineering rather than automating prose.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-study" data-glean-id="case-career-hub">
+          <div class="case-header">
+            <div class="case-meta">
+              <p class="eyebrow" data-glean-edit-id="t-59d0afe3">0-to-1 Incubation &amp; Consumer Scale</p>
+              <h3 data-glean-edit-id="t-6cd74ab1">Graduating an incubation community into SEEK's core portfolio</h3>
+            </div>
+            <span class="case-badge" data-glean-edit-id="t-ffb88d2b">1.5M+ MAU | 20% push open</span>
+          </div>
+          <div class="case-body">
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-64488ef3">Context and problem</span>
+              <p class="case-text" data-glean-edit-id="t-ba3cfa0d">Job marketplaces struggle with episodic usage between job searches. An early incubation bet aimed to build recurring career learning and peer community engagement across Southeast Asia.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-58088258">Scope and constraints</span>
+              <p class="case-text" data-glean-edit-id="t-9f83829d">Collaborated across a 25 to 30 person multidisciplinary team (engineering, design, analytics, content curation, marketing, and social) spanning Indonesia, the Philippines, Malaysia, and Singapore under strict stage-gate targets.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-4a60dfa8">Insight and trade-offs</span>
+              <p class="case-text" data-glean-edit-id="t-31ef91e0">Broad generic feeds diluted relevance across local markets. We bet on hyperlocal Community Groups (around 40 per market), lightweight in-thread polls, and a simplified thread creation flow rather than heavy social mechanics.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-5a0ca04b">Execution and craft</span>
+              <p class="case-text" data-glean-edit-id="t-b6ca0d35">Partnered with core apps for an in-app discovery badge (+15% product penetration), built reply-to-thread off-platform push notifications, ran 10+ activation experiments (lifting thread creation conversion from 11% to 23%), and expanded mobile-only threads to web for SEO.</p>
+            </div>
+            <div class="case-block case-block-wide">
+              <span class="case-label" data-glean-edit-id="t-3aa2801d">Outcome and lesson</span>
+              <p class="case-text" data-glean-edit-id="t-547d8f6f">Scaled to 1.5M+ MAU with 20%+ content consumption, 250K+ Community Groups users (averaging 2.5 groups joined), a 20% reply push open rate (highest on JobStreet), and 250K month-1 web visits, becoming SEEK's first incubation product to graduate into its core portfolio. Lesson: distribution inside the core app and tight reply loops matter as much as content supply.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="case-study" data-glean-id="case-asia-apps">
+          <div class="case-header">
+            <div class="case-meta">
+              <p class="eyebrow" data-glean-edit-id="t-2da7ee06">Distributed Platform Scale / Mobile Growth</p>
+              <h3 data-glean-edit-id="t-36420599">Scaling APAC mobile apps and de-risking regional platform consolidation</h3>
+            </div>
+            <span class="case-badge" data-glean-edit-id="t-83edec14">+53% MAU YoY | 35+ org</span>
+          </div>
+          <div class="case-body">
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-72c2a7f8">Context and problem</span>
+              <p class="case-text" data-glean-edit-id="t-7b74ab04">Mobile apps across 6 Asian markets needed rapid engagement growth while preparing to migrate onto a consolidated regional APAC platform without disrupting 3M+ monthly active jobseekers.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-204f4e49">Scope and constraints</span>
+              <p class="case-text" data-glean-edit-id="t-866c1a40">Steered mobile product across a 35+ person cross-functional organisation spanning 3 squads with predominantly outsourced contractor engineering teams across Australia, Thailand, and India.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-dab6b1c2">Insight and trade-offs</span>
+              <p class="case-text" data-glean-edit-id="t-4581732b">Focused experimentation on high-leverage funnel mechanics (iOS push opt-in, home recommendations, local language relevance) while investing early in live webview dry-runs and deep-linking checks so consolidation risks surfaced before cutover.</p>
+            </div>
+            <div class="case-block">
+              <span class="case-label" data-glean-edit-id="t-cb554f7a">Execution and craft</span>
+              <p class="case-text" data-glean-edit-id="t-2a4e0c04">Shipped 26+ A/B experiments, CRM push integrations (29.5% open rate on application status alerts, +23% profile updates on profile-viewed alerts), an ASO testing framework, and app-wide rebranding.</p>
+            </div>
+            <div class="case-block case-block-wide">
+              <span class="case-label" data-glean-edit-id="t-0c45c368">Outcome and lesson</span>
+              <p class="case-text" data-glean-edit-id="t-88ab7049">Grew mobile apps +53% MAU, +46% visits, and +29% applications YoY while holding Day 1 retention flat at 44%. Lifted iOS push opt-in 10 percentage points (39% to 49%, adding ~140K reachable users) and Traditional Chinese Day 14 retention 15 percentage points in Hong Kong, while feeding validated insights into post-consolidation roadmaps. Lesson: distributed teams move fastest when experiment cadence and migration dry-runs share the same discipline.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="how-i-work" class="page-section" data-glean-id="principles-section">
+      <div class="section-head">
+        <p class="eyebrow" data-glean-edit-id="t-075468d5">Operating Style</p>
+        <h2 data-glean-id="principles-heading" data-glean-edit-id="t-a57341c5">How I work</h2>
+      </div>
+      <div class="principles-grid">
+        <div class="principle-card" data-glean-id="principle-scope">
+          <p class="eyebrow" data-glean-edit-id="t-0484d147">Scope Discipline</p>
+          <h3 data-glean-edit-id="t-510784ae">Cut complexity to protect velocity</h3>
+          <p data-glean-edit-id="t-c80d98c0">Replace fragmented one-off requests with reusable flows, clean API specs, and feature-based eligibility so engineering teams spend energy on compounding outcomes.</p>
+        </div>
+        <div class="principle-card" data-glean-id="principle-calm">
+          <p class="eyebrow" data-glean-edit-id="t-e4fa519e">Execution Under Pressure</p>
+          <h3 data-glean-edit-id="t-797b6d95">Stay calm across parallel high-stakes bets</h3>
+          <p data-glean-edit-id="t-92463a60">Step cleanly into ambiguous or halted initiatives, align Engineering, Legal, Pricing, Commercial, and GTM around shared decision criteria, and deliver without drama.</p>
+        </div>
+        <div class="principle-card" data-glean-id="principle-hands-on">
+          <p class="eyebrow" data-glean-edit-id="t-ce57fd2c">Hands-On Craft</p>
+          <h3 data-glean-edit-id="t-5c0f71e5">Verify directly with data and prototypes</h3>
+          <p data-glean-edit-id="t-5a29e144">Query cohorts directly in Databricks, validate trade-offs with clickable Cursor HTML prototypes, and get close enough to the stack to spot hidden edge cases early.</p>
+        </div>
+        <div class="principle-card" data-glean-id="principle-coaching">
+          <p class="eyebrow" data-glean-edit-id="t-af7eb578">Team Multiplier</p>
+          <h3 data-glean-edit-id="t-919dc65b">Turn working patterns into shared assets</h3>
+          <p data-glean-edit-id="t-c6d9147f">Document what works, from hypothesis storytelling formats to practical AI workflows, so peers and adjacent squads level up together.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="page-section" data-glean-id="experience-section">
+      <div class="section-head">
+        <p class="eyebrow" data-glean-edit-id="t-bb2c459c">Background</p>
+        <h2 data-glean-id="experience-heading" data-glean-edit-id="t-7fb4728e">Career snapshot</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-row" data-glean-id="role-seek">
+          <div class="timeline-period" data-glean-edit-id="t-1bb4ddb8">2021 to 2026</div>
+          <div class="timeline-content">
+            <h3 data-glean-edit-id="t-975af887">Senior Product Manager</h3>
+            <span class="timeline-org" data-glean-edit-id="t-aca868ab">SEEK (JobsDB &amp; JobStreet) / Hong Kong</span>
+            <p class="timeline-desc" data-glean-edit-id="t-9b45f6df">Progressed across three product roles over five years: Lifecycle Monetisation (Upgrades), Career Hub (Community), and Asia Apps (Mobile). Named SEEKer of the Month for Passion (2022).</p>
+          </div>
+        </div>
+        <div class="timeline-row" data-glean-id="role-weavit">
+          <div class="timeline-period" data-glean-edit-id="t-8b2927bc">2020 to 2021</div>
+          <div class="timeline-content">
+            <h3 data-glean-edit-id="t-70cf69e9">Technical Product Lead</h3>
+            <span class="timeline-org" data-glean-edit-id="t-c2696a6a">Weavit / Hong Kong</span>
+            <p class="timeline-desc" data-glean-edit-id="t-2c8aa5e4">Led a 6-person team shipping a 0-to-1 iOS and Android knowledge network in 7 months, securing HK$2M+ in startup credits and contributing 20+ pull requests in Node.js and React Native.</p>
+          </div>
+        </div>
+        <div class="timeline-row" data-glean-id="role-customindz">
+          <div class="timeline-period" data-glean-edit-id="t-b764edf6">2019 to 2020</div>
+          <div class="timeline-content">
+            <h3 data-glean-edit-id="t-ffe3f8f6">Head of Product and Technology</h3>
+            <span class="timeline-org" data-glean-edit-id="t-f64a0590">Customindz (Botzup, Viact) / Hong Kong</span>
+            <p class="timeline-desc" data-glean-edit-id="t-213ad620">Shipped 0-to-1 AI and computer vision products across cloud and edge IoT deployments (99.9% uptime), winning HKAI LAB and STEP 2019 competitions with HK$1M+ in pitch funding.</p>
+          </div>
+        </div>
+        <div class="timeline-row" data-glean-id="role-vipps">
+          <div class="timeline-period" data-glean-edit-id="t-f0237d72">2017 to 2019</div>
+          <div class="timeline-content">
+            <h3 data-glean-edit-id="t-d4b3edf5">Product Manager</h3>
+            <span class="timeline-org" data-glean-edit-id="t-01995e82">Vipps, DNB Bank / Oslo, Norway</span>
+            <p class="timeline-desc" data-glean-edit-id="t-d9b6cb52">Owned product for Vipps Invoice on Norway's largest mobile payments platform, growing usage from 200K to 1.5M MAU and expanding profit 7x.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="templates" class="page-section" data-glean-id="templates-section">
+      <div class="section-head">
+        <p class="eyebrow" data-glean-edit-id="t-48bff730">Builder Shelf</p>
+        <h2 data-glean-id="templates-heading" data-glean-edit-id="t-fc0e178f">Open product templates</h2>
+        <p class="section-intro" data-glean-edit-id="t-9140c3e5">
+          Sanitised, reusable templates distilled from real product delivery, being published progressively on GitHub.
+        </p>
+      </div>
+      <div class="templates-grid">
+        <div class="template-card" data-glean-id="template-hypothesis">
+          <div>
+            <p class="eyebrow" data-glean-edit-id="t-18589ce1">Executive Alignment</p>
+            <h3 style="margin-top: 8px; margin-bottom: 10px;" data-glean-edit-id="t-871db664">Hypothesis Storytelling Template</h3>
+            <p data-glean-edit-id="t-1d52789b">A crisp narrative structure for commercial and monetisation bets: problem framing, sizing, guardrails, experiment design, and explicit go/no-go criteria.</p>
+          </div>
+          <span class="template-status" data-glean-edit-id="t-12967458">Publishing on GitHub soon</span>
+        </div>
+        <div class="template-card" data-glean-id="template-sdd">
+          <div>
+            <p class="eyebrow" data-glean-edit-id="t-c3c9a536">AI-Native Workflow</p>
+            <h3 style="margin-top: 8px; margin-bottom: 10px;" data-glean-edit-id="t-3aa70ff0">Lightweight SDD Spec for PMs</h3>
+            <p data-glean-edit-id="t-e897fd46">A practical spec-driven development structure designed to pair product requirements with clickable Cursor HTML prototypes and clean engineering handoffs.</p>
+          </div>
+          <span class="template-status" data-glean-edit-id="t-996950da">Publishing on GitHub soon</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-band" data-glean-id="contact-section">
+      <div class="contact-copy">
+        <p class="eyebrow" data-glean-edit-id="t-37f5b621">Get In Touch</p>
+        <h2 data-glean-id="contact-heading" data-glean-edit-id="t-d6a3ae43">Open to product leadership conversations</h2>
+        <p data-glean-edit-id="t-2d31c627">Exploring Senior PM, Lead PM, Director, and Product Builder opportunities across Hong Kong and APAC.</p>
+      </div>
+      <div class="contact-actions" data-glean-edit-id="t-0f47f919">
+        <a class="btn-primary" href="https://www.linkedin.com/in/jfduley/" rel="noopener noreferrer">Message on LinkedIn</a>
+        <a class="btn-secondary" href="https://github.com/joergenduley" rel="noopener noreferrer">View GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container" data-glean-id="site-footer">
+    <div class="footer-inner" data-glean-edit-id="t-5a051e11">
+      <span>Joergen Fosseng Duley / Hong Kong</span>
+      <span class="mono">joergenduley.github.io</span>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeToggle');
+      if (!btn) return;
+
+      function syncLabel() {
+        var isDark = root.getAttribute('data-theme') === 'dark';
+        btn.textContent = isDark ? 'Light' : 'Dark';
+      }
+
+      try {
+        var saved = window.localStorage.getItem('jd-theme');
+        if (saved === 'dark' || saved === 'light') {
+          root.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+
+      syncLabel();
+
+      btn.addEventListener('click', function() {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          window.localStorage.setItem('jd-theme', next);
+        } catch (e) {}
+        syncLabel();
+      });
+    })();
+
+    if (window.GleanBridge) {
+      window.GleanBridge.postMessage({
+        actionId: 'export-pdf',
+        type: 'glean-add-menu',
+        metadata: { label: 'Export as PDF', icon: 'export' }
+      });
+      window.GleanBridge.onMessage('action', function(data) {
+        if (data.actionId === 'export-pdf') window.print();
+      });
+    }
+
+    function prepareChartsForPrint() {
+      if (typeof echarts === 'undefined') return;
+      document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {
+        var chart = echarts.getInstanceByDom(el);
+        if (!chart) return;
+        var img = new Image();
+        img.src = chart.getDataURL({ type: 'png', pixelRatio: 2 });
+        img.className = 'print-chart-img';
+        img.style.cssText =
+          'width:100%;height:100%;object-fit:contain;' +
+          'position:absolute;top:0;left:0;z-index:10;';
+        el.dataset.prevPosition = el.style.position;
+        el.style.position = 'relative';
+        el.appendChild(img);
+      });
+    }
+
+    function cleanUpAfterPrint() {
+      document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {
+        var img = el.querySelector('.print-chart-img');
+        if (!img) return;
+        img.remove();
+        el.style.position = el.dataset.prevPosition || '';
+        delete el.dataset.prevPosition;
+      });
+    }
+
+    window.addEventListener('beforeprint', prepareChartsForPrint);
+    window.addEventListener('afterprint', cleanUpAfterPrint);
+  </script>
+
+
+</body></html>
