@@ -607,43 +607,37 @@
   <title>Joergen Fosseng Duley | Senior Product Leader &amp; Product Builder</title>
   <style>
     :root {
-      --artifact-background: #ffffff;
-      --artifact-background-light: #f1f3f6;
-      --artifact-background-mid: #e9ecf1;
-      --artifact-border-light: #e3e6ec;
-      --artifact-border-dark: #cdd2db;
-      --artifact-primary-brand: #3559e6;
-      --artifact-primary-highlight: #0d0f14;
-      --artifact-primary-hover: #2442b8;
-      --artifact-primary-on-brand: #ffffff;
-      --artifact-selected: #eaeefc;
-      --artifact-text-primary: #11141a;
-      --artifact-text-secondary: #5c6470;
-      --artifact-text-highlight: #e8eefc;
-      --artifact-positive-background: #e8f6ee;
-      --artifact-positive-text: #11141a;
-      --artifact-positive: #159a6a;
-      --artifact-negative: #dc4c4c;
+      --artifact-background: #FAFAFA;
+      --artifact-surface: #FFFFFF;
+      --artifact-surface-subtle: #F2F2F2;
+      --artifact-border-light: #E5E5E5;
+      --artifact-border-mid: #CCCCCC;
+      --artifact-border-strong: #111111;
+      --artifact-primary-brand: #1D4ED8;
+      --artifact-primary-hover: #1E40AF;
+      --artifact-primary-on-brand: #FFFFFF;
+      --artifact-accent-soft: #EFF4FF;
+      --artifact-accent-border: #C7D7FE;
+      --artifact-text-primary: #111111;
+      --artifact-text-secondary: #525252;
+      --artifact-text-muted: #737373;
     }
 
     html[data-theme='dark'] {
-      --artifact-background: #0a0b0e;
-      --artifact-background-light: #121419;
-      --artifact-background-mid: #181b22;
-      --artifact-border-light: #23262e;
-      --artifact-border-dark: #343844;
-      --artifact-primary-brand: #6a92ff;
-      --artifact-primary-highlight: #f5f7fb;
-      --artifact-primary-hover: #88a8ff;
-      --artifact-primary-on-brand: #0a0b0e;
-      --artifact-selected: #1a2030;
-      --artifact-text-primary: #eef0f4;
-      --artifact-text-secondary: #9aa0ad;
-      --artifact-text-highlight: #14213d;
-      --artifact-positive-background: #0e2a1d;
-      --artifact-positive-text: #c8f5da;
-      --artifact-positive: #46d39a;
-      --artifact-negative: #ff6b6b;
+      --artifact-background: #0D0D0D;
+      --artifact-surface: #121212;
+      --artifact-surface-subtle: #1A1A1A;
+      --artifact-border-light: #262626;
+      --artifact-border-mid: #3D3D3D;
+      --artifact-border-strong: #F2F2F2;
+      --artifact-primary-brand: #6B9AFF;
+      --artifact-primary-hover: #93B4FF;
+      --artifact-primary-on-brand: #0D0D0D;
+      --artifact-accent-soft: #111A2E;
+      --artifact-accent-border: #233863;
+      --artifact-text-primary: #F2F2F2;
+      --artifact-text-secondary: #A3A3A3;
+      --artifact-text-muted: #808080;
     }
 
     *, *::before, *::after {
@@ -659,8 +653,8 @@
       padding: 0;
       background-color: var(--artifact-background);
       color: var(--artifact-text-primary);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      font-size: 16px;
+      font-family: "Inter", "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
       font-weight: 400;
       line-height: 1.6;
       letter-spacing: -0.005em;
@@ -670,62 +664,65 @@
     a {
       color: var(--artifact-primary-brand);
       text-decoration: none;
-      transition: color 0.18s ease;
     }
 
     a:hover, a:focus-visible {
       color: var(--artifact-primary-hover);
-      outline: none;
     }
 
-    a:focus-visible, button:focus-visible {
+    a:focus-visible, button:focus-visible, summary:focus-visible {
       outline: 2px solid var(--artifact-primary-brand);
       outline-offset: 2px;
     }
 
-    h1, h2, h3 {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    h1, h2, h3, p {
       margin: 0;
-      color: var(--artifact-text-primary);
-      letter-spacing: -0.02em;
     }
 
     h1 {
-      font-size: clamp(2.35rem, 6vw, 4.35rem);
-      font-weight: 300;
-      line-height: 1.05;
+      font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: var(--artifact-text-primary);
     }
 
     h2 {
-      font-size: clamp(1.65rem, 3.6vw, 2.5rem);
-      font-weight: 400;
-      line-height: 1.12;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--artifact-text-primary);
     }
 
     h3 {
-      font-size: 1.35rem;
-      font-weight: 500;
-      line-height: 1.25;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .eyebrow {
-      font-family: "SF Mono", "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--artifact-text-secondary);
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--artifact-text-primary);
     }
 
     .mono {
-      font-family: "SF Mono", "IBM Plex Mono", "Cascadia Code", "Consolas", monospace;
-      font-size: 13px;
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
     }
 
+    .eyebrow {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--artifact-text-muted);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* 1. Sticky Top Navigation */
     .topbar {
       position: sticky;
       top: 0;
@@ -735,35 +732,38 @@
     }
 
     .topbar-inner {
-      max-width: 1080px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 16px 24px;
-      display: flex;
+      padding: 14px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
-      font-size: 13px;
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--artifact-text-primary);
+      justify-self: start;
       white-space: nowrap;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
     }
 
     .nav-links a {
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--artifact-text-secondary);
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
@@ -771,80 +771,87 @@
     }
 
     .nav-actions {
+      justify-self: end;
       display: flex;
       align-items: center;
-      gap: 12px;
     }
 
     .theme-toggle {
       appearance: none;
-      background-color: var(--artifact-background-light);
+      background-color: var(--artifact-surface);
       color: var(--artifact-text-primary);
       border: 1px solid var(--artifact-border-light);
-      border-radius: 6px;
-      padding: 6px 11px;
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
       font-size: 11px;
+      font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
     }
 
     .theme-toggle:hover {
-      background-color: var(--artifact-background-mid);
-      border-color: var(--artifact-border-dark);
+      border-color: var(--artifact-border-strong);
+      background-color: var(--artifact-surface-subtle);
     }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
+    /* 2. 12-Column Split Hero */
     .hero {
-      padding: 88px 0 64px;
+      padding: 68px 0 64px;
       border-bottom: 1px solid var(--artifact-border-light);
     }
 
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 40px;
+      align-items: start;
+    }
+
+    .hero-left {
+      grid-column: span 7;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
     .hero-eyebrow {
-      margin-bottom: 24px;
       color: var(--artifact-primary-brand);
+      margin-bottom: 18px;
     }
 
     .hero-title {
-      max-width: 860px;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
+      max-width: 18ch;
     }
 
     .hero-summary {
-      max-width: 680px;
-      font-size: 18px;
+      max-width: 64ch;
+      font-size: 16px;
       line-height: 1.65;
       color: var(--artifact-text-secondary);
-      margin-bottom: 36px;
+      margin-bottom: 30px;
     }
 
     .cta-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 64px;
     }
 
     .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 22px;
-      border-radius: 6px;
+      padding: 10px 18px;
+      border-radius: 2px;
       background-color: var(--artifact-primary-brand);
       color: var(--artifact-primary-on-brand);
-      font-size: 14px;
-      font-weight: 500;
       border: 1px solid var(--artifact-primary-brand);
-      transition: background-color 0.18s ease, border-color 0.18s ease;
+      font-size: 13px;
+      font-weight: 500;
     }
 
     .btn-primary:hover, .btn-primary:focus-visible {
@@ -857,293 +864,504 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 20px;
-      border-radius: 6px;
-      background-color: var(--artifact-background);
+      padding: 10px 16px;
+      border-radius: 2px;
+      background-color: var(--artifact-surface);
       color: var(--artifact-text-primary);
-      font-size: 14px;
+      border: 1px solid var(--artifact-border-mid);
+      font-size: 13px;
       font-weight: 500;
-      border: 1px solid var(--artifact-border-dark);
-      transition: background-color 0.18s ease, border-color 0.18s ease;
     }
 
     .btn-secondary:hover, .btn-secondary:focus-visible {
-      background-color: var(--artifact-background-light);
+      border-color: var(--artifact-border-strong);
+      background-color: var(--artifact-surface-subtle);
       color: var(--artifact-text-primary);
     }
 
-    .signal-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 24px;
-      padding-top: 36px;
-      border-top: 1px solid var(--artifact-border-light);
+    .hero-right {
+      grid-column: span 5;
     }
 
-    .signal-item {
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--artifact-border-light);
+      border: 1px solid var(--artifact-border-light);
+    }
+
+    .metric-cell {
+      background-color: var(--artifact-surface);
+      color: var(--artifact-text-primary);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 152px;
+    }
+
+    .metric-value {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--artifact-primary-brand);
+    }
+
+    .metric-label {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--artifact-text-secondary);
+    }
+
+    /* Section Headers */
+    .page-section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .section-title-group {
+      grid-column: span 5;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .signal-value {
-      font-size: clamp(1.75rem, 3vw, 2.5rem);
-      font-weight: 300;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      color: var(--artifact-text-primary);
-    }
-
-    .signal-label {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--artifact-text-secondary);
-    }
-
-    .page-section {
-      padding: 76px 0;
-      border-bottom: 1px solid var(--artifact-border-light);
-    }
-
-    .section-head {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 44px;
-      max-width: 720px;
-    }
-
     .section-intro {
+      grid-column: span 7;
+      max-width: 66ch;
+      font-size: 14.5px;
       color: var(--artifact-text-secondary);
-      font-size: 16px;
     }
 
-    .case-list {
-      display: flex;
-      flex-direction: column;
-      gap: 44px;
-    }
-
-    .case-study {
-      background-color: var(--artifact-background-light);
-      color: var(--artifact-text-primary);
-      border: 1px solid var(--artifact-border-light);
-      border-radius: 8px;
-      padding: 36px;
-    }
-
-    .case-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+    /* 3. Expandable Swiss Index (Case Studies) */
+    .index-table-head {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 240px;
       gap: 20px;
-      padding-bottom: 24px;
-      margin-bottom: 24px;
+      padding: 10px 0;
+      border-top: 1px solid var(--artifact-border-strong);
       border-bottom: 1px solid var(--artifact-border-light);
-      flex-wrap: wrap;
     }
 
-    .case-meta {
+    .index-col-right {
+      text-align: right;
+    }
+
+    .case-index {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 680px;
     }
 
-    .case-badge {
-      display: inline-flex;
+    .case-item {
+      border-bottom: 1px solid var(--artifact-border-light);
+      background-color: var(--artifact-background);
+      color: var(--artifact-text-primary);
+    }
+
+    .case-item[open] {
+      background-color: var(--artifact-surface);
+    }
+
+    .case-summary {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 240px;
+      gap: 20px;
       align-items: center;
-      padding: 6px 12px;
-      border-radius: 4px;
-      background-color: var(--artifact-positive-background);
-      color: var(--artifact-positive-text);
-      border: 1px solid var(--artifact-border-light);
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
-      font-size: 12px;
+      padding: 20px 0;
+      cursor: pointer;
+    }
+
+    .case-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .case-item[open] .case-summary {
+      padding-left: 16px;
+      padding-right: 16px;
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .case-summary:hover .case-title {
+      color: var(--artifact-primary-brand);
+    }
+
+    .case-category {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 11px;
       font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--artifact-text-muted);
+    }
+
+    .case-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--artifact-text-primary);
+    }
+
+    .case-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+    }
+
+    .case-metric {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--artifact-primary-brand);
+      background-color: var(--artifact-accent-soft);
+      border: 1px solid var(--artifact-accent-border);
+      border-radius: 2px;
+      padding: 4px 8px;
       white-space: nowrap;
     }
 
-    .case-body {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px 36px;
+    .case-toggle {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 16px;
+      line-height: 1;
+      width: 20px;
+      text-align: center;
+      color: var(--artifact-text-secondary);
+      flex-shrink: 0;
     }
 
-    .case-block {
+    .case-toggle::before {
+      content: "+";
+    }
+
+    .case-item[open] .case-toggle::before {
+      content: "\2212";
+      color: var(--artifact-text-primary);
+    }
+
+    .case-drawer {
+      display: grid;
+      grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+      gap: 32px;
+      padding: 28px 16px 32px;
+    }
+
+    .drawer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .drawer-col-left {
+      padding-right: 24px;
+      border-right: 1px solid var(--artifact-border-light);
+    }
+
+    .case-field {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .case-block-wide {
-      grid-column: 1 / -1;
-      padding-top: 20px;
-      border-top: 1px solid var(--artifact-border-light);
-    }
-
     .case-label {
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--artifact-text-secondary);
+      color: var(--artifact-text-muted);
     }
 
     .case-text {
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.62;
       color: var(--artifact-text-primary);
+      max-width: 66ch;
     }
 
-    .principles-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
-    }
-
-    .principle-card {
-      padding: 28px;
-      border: 1px solid var(--artifact-border-light);
-      border-radius: 8px;
-      background-color: var(--artifact-background);
+    .outcome-callout {
+      background-color: var(--artifact-accent-soft);
       color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-accent-border);
+      border-radius: 2px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .principle-card p {
-      font-size: 15px;
+    .outcome-callout .case-label {
+      color: var(--artifact-primary-brand);
+    }
+
+    /* 4. 4-Column Bordered Grid (How I Work) */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--artifact-border-light);
+      border: 1px solid var(--artifact-border-light);
+    }
+
+    .principle-cell {
+      background-color: var(--artifact-surface);
+      color: var(--artifact-text-primary);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .principle-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--artifact-border-light);
+    }
+
+    .principle-num {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--artifact-primary-brand);
+    }
+
+    .principle-cell p {
+      font-size: 14px;
+      line-height: 1.58;
       color: var(--artifact-text-secondary);
     }
 
-    .timeline {
-      display: flex;
-      flex-direction: column;
+    /* 5. 3-Column Swiss Timeline Table (Career Snapshot) */
+    .timeline-head {
+      display: grid;
+      grid-template-columns: 20fr 30fr 50fr;
+      gap: 24px;
+      padding: 10px 0;
+      border-top: 1px solid var(--artifact-border-strong);
+      border-bottom: 1px solid var(--artifact-border-light);
     }
 
     .timeline-row {
       display: grid;
-      grid-template-columns: 180px minmax(0, 1fr);
+      grid-template-columns: 20fr 30fr 50fr;
       gap: 24px;
-      padding: 24px 0;
-      border-top: 1px solid var(--artifact-border-light);
-    }
-
-    .timeline-row:last-child {
+      padding: 22px 0;
       border-bottom: 1px solid var(--artifact-border-light);
+      align-items: start;
     }
 
     .timeline-period {
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
-      font-size: 12px;
-      color: var(--artifact-text-secondary);
-      padding-top: 4px;
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--artifact-text-muted);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
     }
 
-    .timeline-content {
+    .timeline-role {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .timeline-org {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--artifact-primary-brand);
       font-weight: 500;
     }
 
     .timeline-desc {
-      font-size: 15px;
+      font-size: 14.5px;
+      line-height: 1.6;
       color: var(--artifact-text-secondary);
+      max-width: 65ch;
     }
 
+    /* 6. 2-Column Spec Grid (Builder Shelf) */
     .templates-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
+      gap: 1px;
+      background-color: var(--artifact-border-light);
+      border: 1px solid var(--artifact-border-light);
     }
 
     .template-card {
-      padding: 28px;
-      background-color: var(--artifact-background-light);
+      background-color: var(--artifact-surface);
       color: var(--artifact-text-primary);
-      border: 1px solid var(--artifact-border-light);
-      border-radius: 8px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
+      gap: 14px;
+    }
+
+    .template-top {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
+    }
+
+    .status-pill {
+      font-family: "JetBrains Mono", "SF Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--artifact-primary-brand);
+      background-color: var(--artifact-accent-soft);
+      border: 1px solid var(--artifact-accent-border);
+      border-radius: 2px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .template-card p {
-      font-size: 15px;
+      font-size: 14.5px;
+      line-height: 1.6;
       color: var(--artifact-text-secondary);
+      max-width: 62ch;
     }
 
-    .template-status {
-      font-family: "SF Mono", "IBM Plex Mono", "Consolas", monospace;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--artifact-primary-brand);
-    }
-
-    .contact-band {
-      margin: 76px 0 64px;
-      padding: 48px 40px;
-      border-radius: 8px;
-      background-color: var(--artifact-text-highlight);
-      color: var(--artifact-text-primary);
-      border: 1px solid var(--artifact-border-light);
-      display: flex;
+    /* 7. Minimal Footer CTA */
+    .footer-cta {
+      padding: 64px 0 48px;
+      border-bottom: 1px solid var(--artifact-border-light);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 28px;
       align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      flex-wrap: wrap;
     }
 
-    .contact-copy {
-      max-width: 600px;
+    .footer-cta-copy {
+      grid-column: span 7;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .contact-copy p {
+    .footer-cta-copy p {
+      font-size: 15px;
       color: var(--artifact-text-secondary);
-      font-size: 16px;
+      max-width: 60ch;
     }
 
-    .contact-actions {
+    .footer-cta-actions {
+      grid-column: span 5;
       display: flex;
-      gap: 12px;
+      justify-content: flex-end;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    footer {
-      padding: 0 0 48px;
-      color: var(--artifact-text-secondary);
-      font-size: 13px;
-    }
-
-    .footer-inner {
+    .colophon {
+      padding: 24px 0 40px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--artifact-text-muted);
     }
 
-    @media screen and (max-width: 860px) {
-      .signal-grid {
+    /* Responsive Breakpoints */
+    @media screen and (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .hero-left,
+      .hero-right {
+        grid-column: auto;
+      }
+
+      .principles-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .case-body,
+      .section-header {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .section-title-group,
+      .section-intro {
+        grid-column: auto;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .container,
+      .topbar-inner {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .topbar-inner {
+        grid-template-columns: 1fr auto;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 44px 0 44px;
+      }
+
+      .page-section {
+        padding: 44px 0;
+      }
+
+      .index-table-head,
+      .timeline-head {
+        display: none;
+      }
+
+      .case-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 18px 0;
+      }
+
+      .case-right {
+        justify-content: space-between;
+      }
+
+      .case-drawer {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 14px 24px;
+      }
+
+      .drawer-col-left {
+        padding-right: 0;
+        padding-bottom: 20px;
+        border-right: none;
+        border-bottom: 1px solid var(--artifact-border-light);
+      }
+
       .principles-grid,
       .templates-grid {
         grid-template-columns: 1fr;
@@ -1151,29 +1369,33 @@
 
       .timeline-row {
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: 8px;
+        padding: 18px 0;
       }
 
-      .nav-links {
-        display: none;
+      .footer-cta {
+        grid-template-columns: 1fr;
+        padding: 44px 0 36px;
+      }
+
+      .footer-cta-copy,
+      .footer-cta-actions {
+        grid-column: auto;
+        justify-content: flex-start;
       }
     }
 
-    @media screen and (max-width: 540px) {
-      .hero {
-        padding: 56px 0 48px;
+    @media screen and (max-width: 480px) {
+      .metric-grid {
+        grid-template-columns: 1fr;
       }
 
-      .page-section {
-        padding: 56px 0;
+      .metric-cell {
+        min-height: auto;
       }
 
-      .case-study {
-        padding: 24px;
-      }
-
-      .contact-band {
-        padding: 32px 24px;
+      .template-top {
+        flex-direction: column;
       }
     }
 
@@ -1181,37 +1403,38 @@
       html {
         scroll-behavior: auto;
       }
-
-      *, *::before, *::after {
-        transition: none !important;
-        animation: none !important;
-      }
     }
 
     @media print {
       body {
         margin: 0;
-        padding: 0.4in 0.6in;
-        background: #fff;
-        color: #11141a;
+        padding: 0.35in 0.5in;
+        background: #ffffff;
+        color: #111111;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
       }
 
-      .container, main {
+      .container, .topbar-inner {
         max-width: 100% !important;
         width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
       }
 
       .topbar {
         position: static !important;
       }
 
-      .theme-toggle, button, [role="button"], .interactive-only {
+      .theme-toggle, button, [role="button"], .case-toggle, .interactive-only {
         display: none !important;
       }
 
-      section, .case-study, .principle-card, .template-card, .timeline-row, .contact-band {
+      details.case-item .case-drawer {
+        display: grid !important;
+      }
+
+      section, .case-item, .principle-cell, .timeline-row, .template-card, .footer-cta {
         break-inside: avoid;
       }
 
@@ -1223,7 +1446,7 @@
       @page { size: auto !important; }
     }
   </style>
-<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;67907752eb724a39834c169853bdf9f8.1&quot;,&quot;generated_at&quot;:&quot;2026-12-04T05:03:32Z&quot;,&quot;model&quot;:&quot;Glean Assistant 573.49&quot;}"></head>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;67907752eb724a39834c169853bdf9f8.4&quot;,&quot;generated_at&quot;:&quot;2026-12-04T05:35:51Z&quot;,&quot;model&quot;:&quot;Glean Assistant 573.49&quot;}"></head>
 <body>
   <header class="topbar" data-glean-id="site-topbar">
     <div class="topbar-inner">
@@ -1242,232 +1465,292 @@
 
   <main id="top" class="container">
     <section class="hero" data-glean-id="hero-section">
-      <p class="eyebrow hero-eyebrow" data-glean-id="hero-eyebrow" data-glean-edit-id="t-2f27f2bb">Senior Product Leader / Product Builder / Hong Kong &amp; APAC</p>
-      <h1 class="hero-title" data-glean-id="hero-title" data-glean-edit-id="t-07f0e672">Turning complex systems into measurable product growth.</h1>
-      <p class="hero-summary" data-glean-id="hero-summary" data-glean-edit-id="t-ff827127">
-        I am a hands-on Senior Product Leader with 9+ years scaling monetisation, platforms, and AI-enabled products across APAC marketplaces, fintech, and startups. My focus is stepping into ambiguous problems, cutting unnecessary scope so engineers ship faster, and pairing calm cross-functional execution with data and practical AI workflows.
-      </p>
-      <div class="cta-row" data-glean-id="hero-cta-row" data-glean-edit-id="t-be9ddcba">
-        <a class="btn-primary" href="https://www.linkedin.com/in/jfduley/" rel="noopener noreferrer">Connect on LinkedIn</a>
-        <a class="btn-secondary" href="#case-studies">Explore case studies</a>
-        <a class="btn-secondary" href="https://github.com/joergenduley" rel="noopener noreferrer">GitHub</a>
-      </div>
+      <div class="hero-grid">
+        <div class="hero-left">
+          <p class="eyebrow hero-eyebrow" data-glean-id="hero-eyebrow" data-glean-edit-id="t-2f27f2bb">Senior Product Leader / Product Builder / Hong Kong &amp; APAC</p>
+          <h1 class="hero-title" data-glean-id="hero-title" data-glean-edit-id="t-07f0e672">Turning complex systems into measurable product growth.</h1>
+          <p class="hero-summary" data-glean-id="hero-summary" data-glean-edit-id="t-ff827127">
+            I am a hands-on Senior Product Leader with 9+ years scaling monetisation, platforms, and AI-enabled products across APAC marketplaces, fintech, and startups. My focus is stepping into ambiguous problems, cutting unnecessary scope so engineers ship faster, and pairing calm cross-functional execution with data and practical AI workflows.
+          </p>
+          <div class="cta-row" data-glean-id="hero-cta-row" data-glean-edit-id="t-be9ddcba">
+            <a class="btn-primary" href="https://www.linkedin.com/in/jfduley/" rel="noopener noreferrer">Connect on LinkedIn</a>
+            <a class="btn-secondary" href="#case-studies">Explore case studies</a>
+            <a class="btn-secondary" href="https://github.com/joergenduley" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
 
-      <div class="signal-grid" data-glean-id="hero-signals">
-        <div class="signal-item" data-glean-id="signal-revenue" data-glean-edit-id="t-72716431">
-          <span class="signal-value">2.8x</span>
-          <span class="signal-label">Control revenue in paid-upgrade rollout, earning executive approval to scale</span>
-        </div>
-        <div class="signal-item" data-glean-id="signal-velocity" data-glean-edit-id="t-9ee3497a">
-          <span class="signal-value">2 mo to 3 wk</span>
-          <span class="signal-label">Build-ready cycle time cut via spec-driven development and Cursor prototyping</span>
-        </div>
-        <div class="signal-item" data-glean-id="signal-scale" data-glean-edit-id="t-d3e1f784">
-          <span class="signal-value">1.5M+ MAU</span>
-          <span class="signal-label">Scaled both SEEK Career Hub (incubation to core) and Vipps (7x profit)</span>
-        </div>
-        <div class="signal-item" data-glean-id="signal-mobile" data-glean-edit-id="t-1a474a22">
-          <span class="signal-value">+53% YoY</span>
-          <span class="signal-label">Mobile app MAU growth across 6 APAC markets and 26+ A/B experiments</span>
+        <div class="hero-right" data-glean-id="hero-signals">
+          <div class="metric-grid">
+            <div class="metric-cell" data-glean-id="signal-revenue" data-glean-edit-id="t-72716431">
+              <span class="metric-value">2.8x</span>
+              <span class="metric-label">Control revenue in paid-upgrade rollout, earning executive approval to scale</span>
+            </div>
+            <div class="metric-cell" data-glean-id="signal-velocity" data-glean-edit-id="t-9ee3497a">
+              <span class="metric-value">2 mo → 3 wk</span>
+              <span class="metric-label">Build-ready cycle time cut via spec-driven development and Cursor prototyping</span>
+            </div>
+            <div class="metric-cell" data-glean-id="signal-scale" data-glean-edit-id="t-d3e1f784">
+              <span class="metric-value">1.5M+</span>
+              <span class="metric-label">MAU scaled across both SEEK Career Hub (incubation to core) and Vipps (7x profit)</span>
+            </div>
+            <div class="metric-cell" data-glean-id="signal-mobile" data-glean-edit-id="t-1a474a22">
+              <span class="metric-value">+53% YoY</span>
+              <span class="metric-label">Mobile app MAU growth across 6 APAC markets and 26+ A/B experiments</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="case-studies" class="page-section" data-glean-id="case-studies-section">
-      <div class="section-head">
-        <p class="eyebrow" data-glean-edit-id="t-dd5a1b9d">Selected Work</p>
-        <h2 data-glean-id="case-studies-heading" data-glean-edit-id="t-71d0d1eb">Five product case studies</h2>
-        <p class="section-intro" data-glean-edit-id="t-dd3b357e">
+      <div class="section-header">
+        <div class="section-title-group">
+          <p class="eyebrow" data-glean-edit-id="t-06ae680d">Selected Work</p>
+          <h2 data-glean-id="case-studies-heading" data-glean-edit-id="t-71d0d1eb">Five product case studies</h2>
+        </div>
+        <p class="section-intro" data-glean-edit-id="t-c4334c11">
           Each case study uses a five-part product leadership frame covering context, constraints, trade-offs, execution craft, and outcome. All figures use relative lifts and public-safe scale to respect employer confidentiality.
         </p>
       </div>
 
-      <div class="case-list">
-        <article class="case-study" data-glean-id="case-paid-upgrades">
-          <div class="case-header">
-            <div class="case-meta">
-              <p class="eyebrow" data-glean-edit-id="t-d6849ad2">Commercial Turnaround / Lifecycle Monetisation</p>
-              <h3 data-glean-edit-id="t-aa95e7c6">Unblocking a stalled paid-upgrade initiative across APAC marketplaces</h3>
-            </div>
-            <span class="case-badge" data-glean-edit-id="t-7405ceee">2.8x control revenue</span>
-          </div>
-          <div class="case-body">
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-0d82d761">Context and problem</span>
-              <p class="case-text" data-glean-edit-id="t-08aca2d8">A high-value paid-upgrade opportunity had stalled between discovery and commercial launch. Teams struggled to align on pricing mechanics, legal constraints, and what proof was needed before investing engineering capacity.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-98bd460e">Scope and constraints</span>
-              <p class="case-text" data-glean-edit-id="t-fd5b1f38">Led a 10 to 15 person cross-functional squad while coordinating Engineering, Pricing, Legal, Commercial, and GTM across regional APAC markets with strict revenue guardrails.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-1b78cd99">Insight and trade-offs</span>
-              <p class="case-text" data-glean-edit-id="t-4125d0db">Instead of building bespoke flows for every entry point, I cut scope to one reusable upgrade flow backed by feature-based eligibility and cloud messaging events, letting us test two pricing models without multiplying engineering debt.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-8f060113">Execution and craft</span>
-              <p class="case-text" data-glean-edit-id="t-46d832bd">Structured clear hypothesis narratives so stakeholders agreed on decision criteria upfront, ran two live experiments across pricing models, and built the opportunity sizing case for the executive steering committee.</p>
-            </div>
-            <div class="case-block case-block-wide">
-              <span class="case-label" data-glean-edit-id="t-bf02ecef">Outcome and lesson</span>
-              <p class="case-text" data-glean-edit-id="t-87bc54fc">Beat adoption targets by 30% while delivering 2.8x control revenue, winning executive steering committee approval to scale. Leadership invited me to share the hypothesis storytelling format across Product, where it was adopted into the Product training library. Lesson: crisp trade-offs and upfront decision gates unblock stalled teams faster than bigger roadmaps.</p>
-            </div>
-          </div>
-        </article>
+      <div class="index-table-head" aria-hidden="true" data-glean-edit-id="t-ff714f89">
+        <span class="eyebrow">Category</span>
+        <span class="eyebrow">Initiative</span>
+        <span class="eyebrow index-col-right">Outcome</span>
+      </div>
 
-        <article class="case-study" data-glean-id="case-hirer-strategy">
-          <div class="case-header">
-            <div class="case-meta">
-              <p class="eyebrow" data-glean-edit-id="t-5ab3be70">Strategy &amp; Data / Freemium Conversion</p>
-              <h3 data-glean-edit-id="t-f4ece136">Shifting company monetisation focus from ad-level to hirer-level conversion</h3>
+      <div class="case-index">
+        <details class="case-item" open="" data-glean-id="case-paid-upgrades">
+          <summary class="case-summary" data-glean-edit-id="t-5dcab1c9">
+            <span class="case-category">Commercial Turnaround</span>
+            <span class="case-title">Unblocking a stalled paid-upgrade initiative across APAC marketplaces</span>
+            <span class="case-right">
+              <span class="case-metric">2.8x control revenue</span>
+              <span class="case-toggle" aria-hidden="true"></span>
+            </span>
+          </summary>
+          <div class="case-drawer">
+            <div class="drawer-col drawer-col-left">
+              <div class="case-field" data-glean-id="case-paid-upgrades-context">
+                <span class="case-label" data-glean-edit-id="t-140636e3">Context and problem</span>
+                <p class="case-text" data-glean-edit-id="t-ad304cd6">A high-value paid-upgrade opportunity had stalled between discovery and commercial launch. Teams struggled to align on pricing mechanics, legal constraints, and what proof was needed before investing engineering capacity.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-paid-upgrades-scope">
+                <span class="case-label" data-glean-edit-id="t-66b4ca05">Scope and constraints</span>
+                <p class="case-text" data-glean-edit-id="t-c25e93d7">Led a 10 to 15 person cross-functional squad while coordinating Engineering, Pricing, Legal, Commercial, and GTM across regional APAC markets with strict revenue guardrails.</p>
+              </div>
             </div>
-            <span class="case-badge" data-glean-edit-id="t-aa84f5dc">Adopted as company goal</span>
+            <div class="drawer-col">
+              <div class="case-field" data-glean-id="case-paid-upgrades-insight">
+                <span class="case-label" data-glean-edit-id="t-fb3dd4d9">Insight and trade-offs</span>
+                <p class="case-text" data-glean-edit-id="t-4ab9f557">Instead of building bespoke flows for every entry point, I cut scope to one reusable upgrade flow backed by feature-based eligibility and cloud messaging events, letting us test two pricing models without multiplying engineering debt.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-paid-upgrades-execution">
+                <span class="case-label" data-glean-edit-id="t-e1eb32cc">Execution and craft</span>
+                <p class="case-text" data-glean-edit-id="t-bb33a02f">Structured clear hypothesis narratives so stakeholders agreed on decision criteria upfront, ran two live experiments across pricing models, and built the opportunity sizing case for the executive steering committee.</p>
+              </div>
+              <div class="outcome-callout" data-glean-id="case-paid-upgrades-outcome">
+                <span class="case-label" data-glean-edit-id="t-fc3df3e1">Outcome and lesson</span>
+                <p class="case-text" data-glean-edit-id="t-8eb301af">Beat adoption targets by 30% while delivering 2.8x control revenue, winning executive steering committee approval to scale. Leadership invited me to share the hypothesis storytelling format across Product, where it was adopted into the Product training library. Lesson: crisp trade-offs and upfront decision gates unblock stalled teams faster than bigger roadmaps.</p>
+              </div>
+            </div>
           </div>
-          <div class="case-body">
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-55f56da7">Context and problem</span>
-              <p class="case-text" data-glean-edit-id="t-5e994b34">Teams were optimising conversion at the individual job-ad level, creating fragmented experiments and missed opportunities to move free hirers to their first paid purchase.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-71482b69">Scope and constraints</span>
-              <p class="case-text" data-glean-edit-id="t-1bfbce6e">Multiple product domains owned separate touchpoints across onboarding, ad posting, and lifecycle messaging across Hong Kong, Singapore, and Malaysia with zero-tolerance guardrails on marketplace health.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-06bd1716">Insight and trade-offs</span>
-              <p class="case-text" data-glean-edit-id="t-e559701a">Hands-on behavioural analysis in Databricks paired with freemium benchmarking showed that measuring conversion at the hirer lifecycle level exposed clearer leverage points than isolated ad-level tweaks. We deprioritised low-leverage surface edits to focus on high-intent triggers.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-cc17ea3a">Execution and craft</span>
-              <p class="case-text" data-glean-edit-id="t-02fe211a">Facilitated cross-domain workshops to build shared language around hirer-level conversion, combined interviews and surveys with behavioural cohorts, and shipped 4+ controlled experiments including lifecycle email triggers.</p>
-            </div>
-            <div class="case-block case-block-wide">
-              <span class="case-label" data-glean-edit-id="t-55106482">Outcome and lesson</span>
-              <p class="case-text" data-glean-edit-id="t-aee5d3d2">Hirer-level conversion was adopted as a company goal, and the resulting experiments ran with zero guardrail breaches, including email triggers lifting conversion 10% versus control. Lesson: changing the unit of measurement often unlocks more alignment than proposing another feature.</p>
-            </div>
-          </div>
-        </article>
+        </details>
 
-        <article class="case-study" data-glean-id="case-ai-delivery">
-          <div class="case-header">
-            <div class="case-meta">
-              <p class="eyebrow" data-glean-edit-id="t-1012585c">AI-Native Delivery / Product Craft</p>
-              <h3 data-glean-edit-id="t-ad6b7c74">Cutting build-ready cycle time from 2 months to 3 weeks with SDD and Cursor</h3>
+        <details class="case-item" data-glean-id="case-hirer-strategy">
+          <summary class="case-summary" data-glean-edit-id="t-d00ccd77">
+            <span class="case-category">Strategy &amp; Data</span>
+            <span class="case-title">Shifting company monetisation focus from ad-level to hirer-level conversion</span>
+            <span class="case-right">
+              <span class="case-metric">Adopted as company goal</span>
+              <span class="case-toggle" aria-hidden="true"></span>
+            </span>
+          </summary>
+          <div class="case-drawer">
+            <div class="drawer-col drawer-col-left">
+              <div class="case-field" data-glean-id="case-hirer-strategy-context">
+                <span class="case-label" data-glean-edit-id="t-055b7821">Context and problem</span>
+                <p class="case-text" data-glean-edit-id="t-429cc000">Teams were optimising conversion at the individual job-ad level, creating fragmented experiments and missed opportunities to move free hirers to their first paid purchase.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-hirer-strategy-scope">
+                <span class="case-label" data-glean-edit-id="t-71641200">Scope and constraints</span>
+                <p class="case-text" data-glean-edit-id="t-493a3c00">Multiple product domains owned separate touchpoints across onboarding, ad posting, and lifecycle messaging across Hong Kong, Singapore, and Malaysia with zero-tolerance guardrails on marketplace health.</p>
+              </div>
             </div>
-            <span class="case-badge" data-glean-edit-id="t-92b209bd">2 mo to 3 wk | +16% lift</span>
+            <div class="drawer-col">
+              <div class="case-field" data-glean-id="case-hirer-strategy-insight">
+                <span class="case-label" data-glean-edit-id="t-47b4f8ab">Insight and trade-offs</span>
+                <p class="case-text" data-glean-edit-id="t-00f5c28e">Hands-on behavioural analysis in Databricks paired with freemium benchmarking showed that measuring conversion at the hirer lifecycle level exposed clearer leverage points than isolated ad-level tweaks. We deprioritised low-leverage surface edits to focus on high-intent triggers.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-hirer-strategy-execution">
+                <span class="case-label" data-glean-edit-id="t-24bcbed8">Execution and craft</span>
+                <p class="case-text" data-glean-edit-id="t-8961c162">Facilitated cross-domain workshops to build shared language around hirer-level conversion, combined interviews and surveys with behavioural cohorts, and shipped 4+ controlled experiments including lifecycle email triggers.</p>
+              </div>
+              <div class="outcome-callout" data-glean-id="case-hirer-strategy-outcome">
+                <span class="case-label" data-glean-edit-id="t-4ddc9b3e">Outcome and lesson</span>
+                <p class="case-text" data-glean-edit-id="t-27991646">Hirer-level conversion was adopted as a company goal, and the resulting experiments ran with zero guardrail breaches, including email triggers lifting conversion 10% versus control. Lesson: changing the unit of measurement often unlocks more alignment than proposing another feature.</p>
+              </div>
+            </div>
           </div>
-          <div class="case-body">
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-2bb71bb1">Context and problem</span>
-              <p class="case-text" data-glean-edit-id="t-f96589af">Moving an initiative from rough concept to build-ready engineering specifications routinely took up to two months due to back-and-forth across static docs, edge-case gaps, and delayed design handoffs.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-328e4bb3">Scope and constraints</span>
-              <p class="case-text" data-glean-edit-id="t-e49ca925">Needed an AI-assisted workflow that engineers genuinely trusted in production, maintained human user validation, and worked within enterprise governance across live monetisation initiatives.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-963a9e32">Insight and trade-offs</span>
-              <p class="case-text" data-glean-edit-id="t-6dbf9be9">Rather than using AI to generate longer PRDs, we treated structured GitHub specifications and clickable HTML prototypes as the shared source of truth, surfacing edge cases in days instead of sprints.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-3066a106">Execution and craft</span>
-              <p class="case-text" data-glean-edit-id="t-dfe9aabe">Piloted spec-driven development (SDD) across 3+ initiatives, co-authored GitHub AI specification standards with engineering, built human-validated Cursor HTML prototypes, and shipped ML-powered dynamic value prompts.</p>
-            </div>
-            <div class="case-block case-block-wide">
-              <span class="case-label" data-glean-edit-id="t-55dfb6f5">Outcome and lesson</span>
-              <p class="case-text" data-glean-edit-id="t-d0d892b1">Compressed discovery-to-build-ready time from 2 months to 3 weeks while lifting conversion 16% versus control with ML dynamic value prompts. Lesson: AI speeds up product delivery most when it tightens the feedback loop between PM, design, and engineering rather than automating prose.</p>
-            </div>
-          </div>
-        </article>
+        </details>
 
-        <article class="case-study" data-glean-id="case-career-hub">
-          <div class="case-header">
-            <div class="case-meta">
-              <p class="eyebrow" data-glean-edit-id="t-59d0afe3">0-to-1 Incubation &amp; Consumer Scale</p>
-              <h3 data-glean-edit-id="t-6cd74ab1">Graduating an incubation community into SEEK's core portfolio</h3>
+        <details class="case-item" data-glean-id="case-ai-delivery">
+          <summary class="case-summary" data-glean-edit-id="t-e78b4794">
+            <span class="case-category">AI-Native Delivery</span>
+            <span class="case-title">Cutting build-ready cycle time from 2 months to 3 weeks with SDD and Cursor</span>
+            <span class="case-right">
+              <span class="case-metric">2 mo → 3 wk | +16% lift</span>
+              <span class="case-toggle" aria-hidden="true"></span>
+            </span>
+          </summary>
+          <div class="case-drawer">
+            <div class="drawer-col drawer-col-left">
+              <div class="case-field" data-glean-id="case-ai-delivery-context">
+                <span class="case-label" data-glean-edit-id="t-224d0e19">Context and problem</span>
+                <p class="case-text" data-glean-edit-id="t-c59d4c3b">Moving an initiative from rough concept to build-ready engineering specifications routinely took up to two months due to back-and-forth across static docs, edge-case gaps, and delayed design handoffs.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-ai-delivery-scope">
+                <span class="case-label" data-glean-edit-id="t-3b7bae18">Scope and constraints</span>
+                <p class="case-text" data-glean-edit-id="t-ec137bf8">Needed an AI-assisted workflow that engineers genuinely trusted in production, maintained human user validation, and worked within enterprise governance across live monetisation initiatives.</p>
+              </div>
             </div>
-            <span class="case-badge" data-glean-edit-id="t-ffb88d2b">1.5M+ MAU | 20% push open</span>
+            <div class="drawer-col">
+              <div class="case-field" data-glean-id="case-ai-delivery-insight">
+                <span class="case-label" data-glean-edit-id="t-4775c598">Insight and trade-offs</span>
+                <p class="case-text" data-glean-edit-id="t-f8cea56e">Rather than using AI to generate longer PRDs, we treated structured GitHub specifications and clickable HTML prototypes as the shared source of truth, surfacing edge cases in days instead of sprints.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-ai-delivery-execution">
+                <span class="case-label" data-glean-edit-id="t-0f85a365">Execution and craft</span>
+                <p class="case-text" data-glean-edit-id="t-7d344732">Piloted spec-driven development (SDD) across 3+ initiatives, co-authored GitHub AI specification standards with engineering, built human-validated Cursor HTML prototypes, and shipped ML-powered dynamic value prompts.</p>
+              </div>
+              <div class="outcome-callout" data-glean-id="case-ai-delivery-outcome">
+                <span class="case-label" data-glean-edit-id="t-ecf04dd9">Outcome and lesson</span>
+                <p class="case-text" data-glean-edit-id="t-0a050725">Compressed discovery-to-build-ready time from 2 months to 3 weeks while lifting conversion 16% versus control with ML dynamic value prompts. Lesson: AI speeds up product delivery most when it tightens the feedback loop between PM, design, and engineering rather than automating prose.</p>
+              </div>
+            </div>
           </div>
-          <div class="case-body">
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-64488ef3">Context and problem</span>
-              <p class="case-text" data-glean-edit-id="t-ba3cfa0d">Job marketplaces struggle with episodic usage between job searches. An early incubation bet aimed to build recurring career learning and peer community engagement across Southeast Asia.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-58088258">Scope and constraints</span>
-              <p class="case-text" data-glean-edit-id="t-9f83829d">Collaborated across a 25 to 30 person multidisciplinary team (engineering, design, analytics, content curation, marketing, and social) spanning Indonesia, the Philippines, Malaysia, and Singapore under strict stage-gate targets.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-4a60dfa8">Insight and trade-offs</span>
-              <p class="case-text" data-glean-edit-id="t-31ef91e0">Broad generic feeds diluted relevance across local markets. We bet on hyperlocal Community Groups (around 40 per market), lightweight in-thread polls, and a simplified thread creation flow rather than heavy social mechanics.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-5a0ca04b">Execution and craft</span>
-              <p class="case-text" data-glean-edit-id="t-b6ca0d35">Partnered with core apps for an in-app discovery badge (+15% product penetration), built reply-to-thread off-platform push notifications, ran 10+ activation experiments (lifting thread creation conversion from 11% to 23%), and expanded mobile-only threads to web for SEO.</p>
-            </div>
-            <div class="case-block case-block-wide">
-              <span class="case-label" data-glean-edit-id="t-3aa2801d">Outcome and lesson</span>
-              <p class="case-text" data-glean-edit-id="t-547d8f6f">Scaled to 1.5M+ MAU with 20%+ content consumption, 250K+ Community Groups users (averaging 2.5 groups joined), a 20% reply push open rate (highest on JobStreet), and 250K month-1 web visits, becoming SEEK's first incubation product to graduate into its core portfolio. Lesson: distribution inside the core app and tight reply loops matter as much as content supply.</p>
-            </div>
-          </div>
-        </article>
+        </details>
 
-        <article class="case-study" data-glean-id="case-asia-apps">
-          <div class="case-header">
-            <div class="case-meta">
-              <p class="eyebrow" data-glean-edit-id="t-2da7ee06">Distributed Platform Scale / Mobile Growth</p>
-              <h3 data-glean-edit-id="t-36420599">Scaling APAC mobile apps and de-risking regional platform consolidation</h3>
+        <details class="case-item" data-glean-id="case-career-hub">
+          <summary class="case-summary" data-glean-edit-id="t-01c1c33d">
+            <span class="case-category">0-to-1 Incubation</span>
+            <span class="case-title">Graduating an incubation community into SEEK's core portfolio</span>
+            <span class="case-right">
+              <span class="case-metric">1.5M+ MAU | 20% push</span>
+              <span class="case-toggle" aria-hidden="true"></span>
+            </span>
+          </summary>
+          <div class="case-drawer">
+            <div class="drawer-col drawer-col-left">
+              <div class="case-field" data-glean-id="case-career-hub-context">
+                <span class="case-label" data-glean-edit-id="t-58246e44">Context and problem</span>
+                <p class="case-text" data-glean-edit-id="t-5ebad603">Job marketplaces struggle with episodic usage between job searches. An early incubation bet aimed to build recurring career learning and peer community engagement across Southeast Asia.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-career-hub-scope">
+                <span class="case-label" data-glean-edit-id="t-34aa679f">Scope and constraints</span>
+                <p class="case-text" data-glean-edit-id="t-43b1e734">Collaborated across a 25 to 30 person multidisciplinary team (engineering, design, analytics, content curation, marketing, and social) spanning Indonesia, the Philippines, Malaysia, and Singapore under strict stage-gate targets.</p>
+              </div>
             </div>
-            <span class="case-badge" data-glean-edit-id="t-83edec14">+53% MAU YoY | 35+ org</span>
+            <div class="drawer-col">
+              <div class="case-field" data-glean-id="case-career-hub-insight">
+                <span class="case-label" data-glean-edit-id="t-3820c28c">Insight and trade-offs</span>
+                <p class="case-text" data-glean-edit-id="t-3ccffb35">Broad generic feeds diluted relevance across local markets. We bet on hyperlocal Community Groups (around 40 per market), lightweight in-thread polls, and a simplified thread creation flow rather than heavy social mechanics.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-career-hub-execution">
+                <span class="case-label" data-glean-edit-id="t-6a9d02f6">Execution and craft</span>
+                <p class="case-text" data-glean-edit-id="t-95198291">Partnered with core apps for an in-app discovery badge (+15% product penetration), built reply-to-thread off-platform push notifications, ran 10+ activation experiments (lifting thread creation conversion from 11% to 23%), and expanded mobile-only threads to web for SEO.</p>
+              </div>
+              <div class="outcome-callout" data-glean-id="case-career-hub-outcome">
+                <span class="case-label" data-glean-edit-id="t-897c19c0">Outcome and lesson</span>
+                <p class="case-text" data-glean-edit-id="t-960a160d">Scaled to 1.5M+ MAU with 20%+ content consumption, 250K+ Community Groups users (averaging 2.5 groups joined), a 20% reply push open rate (highest on JobStreet), and 250K month-1 web visits, becoming SEEK's first incubation product to graduate into its core portfolio. Lesson: distribution inside the core app and tight reply loops matter as much as content supply.</p>
+              </div>
+            </div>
           </div>
-          <div class="case-body">
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-72c2a7f8">Context and problem</span>
-              <p class="case-text" data-glean-edit-id="t-7b74ab04">Mobile apps across 6 Asian markets needed rapid engagement growth while preparing to migrate onto a consolidated regional APAC platform without disrupting 3M+ monthly active jobseekers.</p>
+        </details>
+
+        <details class="case-item" data-glean-id="case-asia-apps">
+          <summary class="case-summary" data-glean-edit-id="t-26ac0b9c">
+            <span class="case-category">Platform Scale</span>
+            <span class="case-title">Scaling APAC mobile apps and de-risking regional platform consolidation</span>
+            <span class="case-right">
+              <span class="case-metric">+53% MAU YoY | 35+ org</span>
+              <span class="case-toggle" aria-hidden="true"></span>
+            </span>
+          </summary>
+          <div class="case-drawer">
+            <div class="drawer-col drawer-col-left">
+              <div class="case-field" data-glean-id="case-asia-apps-context">
+                <span class="case-label" data-glean-edit-id="t-546ed207">Context and problem</span>
+                <p class="case-text" data-glean-edit-id="t-304fb86f">Mobile apps across 6 Asian markets needed rapid engagement growth while preparing to migrate onto a consolidated regional APAC platform without disrupting 3M+ monthly active jobseekers.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-asia-apps-scope">
+                <span class="case-label" data-glean-edit-id="t-3a22a3ed">Scope and constraints</span>
+                <p class="case-text" data-glean-edit-id="t-d68ffd0f">Steered mobile product across a 35+ person cross-functional organisation spanning 3 squads with predominantly outsourced contractor engineering teams across Australia, Thailand, and India.</p>
+              </div>
             </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-204f4e49">Scope and constraints</span>
-              <p class="case-text" data-glean-edit-id="t-866c1a40">Steered mobile product across a 35+ person cross-functional organisation spanning 3 squads with predominantly outsourced contractor engineering teams across Australia, Thailand, and India.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-dab6b1c2">Insight and trade-offs</span>
-              <p class="case-text" data-glean-edit-id="t-4581732b">Focused experimentation on high-leverage funnel mechanics (iOS push opt-in, home recommendations, local language relevance) while investing early in live webview dry-runs and deep-linking checks so consolidation risks surfaced before cutover.</p>
-            </div>
-            <div class="case-block">
-              <span class="case-label" data-glean-edit-id="t-cb554f7a">Execution and craft</span>
-              <p class="case-text" data-glean-edit-id="t-2a4e0c04">Shipped 26+ A/B experiments, CRM push integrations (29.5% open rate on application status alerts, +23% profile updates on profile-viewed alerts), an ASO testing framework, and app-wide rebranding.</p>
-            </div>
-            <div class="case-block case-block-wide">
-              <span class="case-label" data-glean-edit-id="t-0c45c368">Outcome and lesson</span>
-              <p class="case-text" data-glean-edit-id="t-88ab7049">Grew mobile apps +53% MAU, +46% visits, and +29% applications YoY while holding Day 1 retention flat at 44%. Lifted iOS push opt-in 10 percentage points (39% to 49%, adding ~140K reachable users) and Traditional Chinese Day 14 retention 15 percentage points in Hong Kong, while feeding validated insights into post-consolidation roadmaps. Lesson: distributed teams move fastest when experiment cadence and migration dry-runs share the same discipline.</p>
+            <div class="drawer-col">
+              <div class="case-field" data-glean-id="case-asia-apps-insight">
+                <span class="case-label" data-glean-edit-id="t-ed6717e3">Insight and trade-offs</span>
+                <p class="case-text" data-glean-edit-id="t-676baa19">Focused experimentation on high-leverage funnel mechanics (iOS push opt-in, home recommendations, local language relevance) while investing early in live webview dry-runs and deep-linking checks so consolidation risks surfaced before cutover.</p>
+              </div>
+              <div class="case-field" data-glean-id="case-asia-apps-execution">
+                <span class="case-label" data-glean-edit-id="t-b6d6a185">Execution and craft</span>
+                <p class="case-text" data-glean-edit-id="t-c0e375e3">Shipped 26+ A/B experiments, CRM push integrations (29.5% open rate on application status alerts, +23% profile updates on profile-viewed alerts), an ASO testing framework, and app-wide rebranding.</p>
+              </div>
+              <div class="outcome-callout" data-glean-id="case-asia-apps-outcome">
+                <span class="case-label" data-glean-edit-id="t-9f73cead">Outcome and lesson</span>
+                <p class="case-text" data-glean-edit-id="t-8537bd74">Grew mobile apps +53% MAU, +46% visits, and +29% applications YoY while holding Day 1 retention flat at 44%. Lifted iOS push opt-in 10 percentage points (39% to 49%, adding ~140K reachable users) and Traditional Chinese Day 14 retention 15 percentage points in Hong Kong, while feeding validated insights into post-consolidation roadmaps. Lesson: distributed teams move fastest when experiment cadence and migration dry-runs share the same discipline.</p>
+              </div>
             </div>
           </div>
-        </article>
+        </details>
       </div>
     </section>
 
     <section id="how-i-work" class="page-section" data-glean-id="principles-section">
-      <div class="section-head">
-        <p class="eyebrow" data-glean-edit-id="t-075468d5">Operating Style</p>
-        <h2 data-glean-id="principles-heading" data-glean-edit-id="t-a57341c5">How I work</h2>
+      <div class="section-header">
+        <div class="section-title-group">
+          <p class="eyebrow" data-glean-edit-id="t-f08140f1">Operating Style</p>
+          <h2 data-glean-id="principles-heading" data-glean-edit-id="t-a57341c5">How I work</h2>
+        </div>
+        <p class="section-intro" data-glean-edit-id="t-e52e2b12">
+          Four habits that anchor how I partner with engineering, design, analytics, and commercial teams.
+        </p>
       </div>
+
       <div class="principles-grid">
-        <div class="principle-card" data-glean-id="principle-scope">
-          <p class="eyebrow" data-glean-edit-id="t-0484d147">Scope Discipline</p>
+        <div class="principle-cell" data-glean-id="principle-scope">
+          <div class="principle-meta" data-glean-edit-id="t-0d31aa52">
+            <span class="principle-num">01</span>
+            <span class="eyebrow">Scope Discipline</span>
+          </div>
           <h3 data-glean-edit-id="t-510784ae">Cut complexity to protect velocity</h3>
           <p data-glean-edit-id="t-c80d98c0">Replace fragmented one-off requests with reusable flows, clean API specs, and feature-based eligibility so engineering teams spend energy on compounding outcomes.</p>
         </div>
-        <div class="principle-card" data-glean-id="principle-calm">
-          <p class="eyebrow" data-glean-edit-id="t-e4fa519e">Execution Under Pressure</p>
+
+        <div class="principle-cell" data-glean-id="principle-calm">
+          <div class="principle-meta" data-glean-edit-id="t-ed8a5027">
+            <span class="principle-num">02</span>
+            <span class="eyebrow">Under Pressure</span>
+          </div>
           <h3 data-glean-edit-id="t-797b6d95">Stay calm across parallel high-stakes bets</h3>
           <p data-glean-edit-id="t-92463a60">Step cleanly into ambiguous or halted initiatives, align Engineering, Legal, Pricing, Commercial, and GTM around shared decision criteria, and deliver without drama.</p>
         </div>
-        <div class="principle-card" data-glean-id="principle-hands-on">
-          <p class="eyebrow" data-glean-edit-id="t-ce57fd2c">Hands-On Craft</p>
+
+        <div class="principle-cell" data-glean-id="principle-hands-on">
+          <div class="principle-meta" data-glean-edit-id="t-29674192">
+            <span class="principle-num">03</span>
+            <span class="eyebrow">Hands-On Craft</span>
+          </div>
           <h3 data-glean-edit-id="t-5c0f71e5">Verify directly with data and prototypes</h3>
           <p data-glean-edit-id="t-5a29e144">Query cohorts directly in Databricks, validate trade-offs with clickable Cursor HTML prototypes, and get close enough to the stack to spot hidden edge cases early.</p>
         </div>
-        <div class="principle-card" data-glean-id="principle-coaching">
-          <p class="eyebrow" data-glean-edit-id="t-af7eb578">Team Multiplier</p>
+
+        <div class="principle-cell" data-glean-id="principle-coaching">
+          <div class="principle-meta" data-glean-edit-id="t-23e2d6fd">
+            <span class="principle-num">04</span>
+            <span class="eyebrow">Team Multiplier</span>
+          </div>
           <h3 data-glean-edit-id="t-919dc65b">Turn working patterns into shared assets</h3>
           <p data-glean-edit-id="t-c6d9147f">Document what works, from hypothesis storytelling formats to practical AI workflows, so peers and adjacent squads level up together.</p>
         </div>
@@ -1475,81 +1758,104 @@
     </section>
 
     <section id="experience" class="page-section" data-glean-id="experience-section">
-      <div class="section-head">
-        <p class="eyebrow" data-glean-edit-id="t-bb2c459c">Background</p>
-        <h2 data-glean-id="experience-heading" data-glean-edit-id="t-7fb4728e">Career snapshot</h2>
+      <div class="section-header">
+        <div class="section-title-group">
+          <p class="eyebrow" data-glean-edit-id="t-538bb0d3">Background</p>
+          <h2 data-glean-id="experience-heading" data-glean-edit-id="t-7fb4728e">Career snapshot</h2>
+        </div>
+        <p class="section-intro" data-glean-edit-id="t-253061a8">
+          Nine years across APAC marketplaces, Nordic fintech, and early-stage AI startups.
+        </p>
       </div>
+
+      <div class="timeline-head" aria-hidden="true" data-glean-edit-id="t-4a2dfa1c">
+        <span class="eyebrow">Period</span>
+        <span class="eyebrow">Role &amp; Organisation</span>
+        <span class="eyebrow">Impact Summary</span>
+      </div>
+
       <div class="timeline">
         <div class="timeline-row" data-glean-id="role-seek">
           <div class="timeline-period" data-glean-edit-id="t-1bb4ddb8">2021 to 2026</div>
-          <div class="timeline-content">
-            <h3 data-glean-edit-id="t-975af887">Senior Product Manager</h3>
-            <span class="timeline-org" data-glean-edit-id="t-aca868ab">SEEK (JobsDB &amp; JobStreet) / Hong Kong</span>
-            <p class="timeline-desc" data-glean-edit-id="t-9b45f6df">Progressed across three product roles over five years: Lifecycle Monetisation (Upgrades), Career Hub (Community), and Asia Apps (Mobile). Named SEEKer of the Month for Passion (2022).</p>
+          <div class="timeline-role">
+            <h3 data-glean-edit-id="t-4057d0c3">Senior Product Manager</h3>
+            <span class="timeline-org" data-glean-edit-id="t-19e3d0c2">SEEK (JobsDB &amp; JobStreet) / Hong Kong</span>
           </div>
+          <p class="timeline-desc" data-glean-edit-id="t-2706c18b">Progressed across three product roles over five years: Lifecycle Monetisation (Upgrades), Career Hub (Community), and Asia Apps (Mobile). Named SEEKer of the Month for Passion (2022).</p>
         </div>
+
         <div class="timeline-row" data-glean-id="role-weavit">
           <div class="timeline-period" data-glean-edit-id="t-8b2927bc">2020 to 2021</div>
-          <div class="timeline-content">
-            <h3 data-glean-edit-id="t-70cf69e9">Technical Product Lead</h3>
-            <span class="timeline-org" data-glean-edit-id="t-c2696a6a">Weavit / Hong Kong</span>
-            <p class="timeline-desc" data-glean-edit-id="t-2c8aa5e4">Led a 6-person team shipping a 0-to-1 iOS and Android knowledge network in 7 months, securing HK$2M+ in startup credits and contributing 20+ pull requests in Node.js and React Native.</p>
+          <div class="timeline-role">
+            <h3 data-glean-edit-id="t-60334154">Technical Product Lead</h3>
+            <span class="timeline-org" data-glean-edit-id="t-e4e3707e">Weavit / Hong Kong</span>
           </div>
+          <p class="timeline-desc" data-glean-edit-id="t-4c438661">Led a 6-person team shipping a 0-to-1 iOS and Android knowledge network in 7 months, securing HK$2M+ in startup credits and contributing 20+ pull requests in Node.js and React Native.</p>
         </div>
+
         <div class="timeline-row" data-glean-id="role-customindz">
           <div class="timeline-period" data-glean-edit-id="t-b764edf6">2019 to 2020</div>
-          <div class="timeline-content">
-            <h3 data-glean-edit-id="t-ffe3f8f6">Head of Product and Technology</h3>
-            <span class="timeline-org" data-glean-edit-id="t-f64a0590">Customindz (Botzup, Viact) / Hong Kong</span>
-            <p class="timeline-desc" data-glean-edit-id="t-213ad620">Shipped 0-to-1 AI and computer vision products across cloud and edge IoT deployments (99.9% uptime), winning HKAI LAB and STEP 2019 competitions with HK$1M+ in pitch funding.</p>
+          <div class="timeline-role">
+            <h3 data-glean-edit-id="t-3d6ef471">Head of Product and Technology</h3>
+            <span class="timeline-org" data-glean-edit-id="t-5ebd2893">Customindz (Botzup, Viact) / Hong Kong</span>
           </div>
+          <p class="timeline-desc" data-glean-edit-id="t-45ab1010">Shipped 0-to-1 AI and computer vision products across cloud and edge IoT deployments (99.9% uptime), winning HKAI LAB and STEP 2019 competitions with HK$1M+ in pitch funding.</p>
         </div>
+
         <div class="timeline-row" data-glean-id="role-vipps">
           <div class="timeline-period" data-glean-edit-id="t-f0237d72">2017 to 2019</div>
-          <div class="timeline-content">
-            <h3 data-glean-edit-id="t-d4b3edf5">Product Manager</h3>
-            <span class="timeline-org" data-glean-edit-id="t-01995e82">Vipps, DNB Bank / Oslo, Norway</span>
-            <p class="timeline-desc" data-glean-edit-id="t-d9b6cb52">Owned product for Vipps Invoice on Norway's largest mobile payments platform, growing usage from 200K to 1.5M MAU and expanding profit 7x.</p>
+          <div class="timeline-role">
+            <h3 data-glean-edit-id="t-76b43726">Product Manager</h3>
+            <span class="timeline-org" data-glean-edit-id="t-546070ed">Vipps, DNB Bank / Oslo, Norway</span>
           </div>
+          <p class="timeline-desc" data-glean-edit-id="t-06d66a81">Owned product for Vipps Invoice on Norway's largest mobile payments platform, growing usage from 200K to 1.5M MAU and expanding profit 7x.</p>
         </div>
       </div>
     </section>
 
     <section id="templates" class="page-section" data-glean-id="templates-section">
-      <div class="section-head">
-        <p class="eyebrow" data-glean-edit-id="t-48bff730">Builder Shelf</p>
-        <h2 data-glean-id="templates-heading" data-glean-edit-id="t-fc0e178f">Open product templates</h2>
-        <p class="section-intro" data-glean-edit-id="t-9140c3e5">
+      <div class="section-header">
+        <div class="section-title-group">
+          <p class="eyebrow" data-glean-edit-id="t-fd4a83a4">Builder Shelf</p>
+          <h2 data-glean-id="templates-heading" data-glean-edit-id="t-fc0e178f">Open product templates</h2>
+        </div>
+        <p class="section-intro" data-glean-edit-id="t-789292cf">
           Sanitised, reusable templates distilled from real product delivery, being published progressively on GitHub.
         </p>
       </div>
+
       <div class="templates-grid">
         <div class="template-card" data-glean-id="template-hypothesis">
-          <div>
-            <p class="eyebrow" data-glean-edit-id="t-18589ce1">Executive Alignment</p>
-            <h3 style="margin-top: 8px; margin-bottom: 10px;" data-glean-edit-id="t-871db664">Hypothesis Storytelling Template</h3>
-            <p data-glean-edit-id="t-1d52789b">A crisp narrative structure for commercial and monetisation bets: problem framing, sizing, guardrails, experiment design, and explicit go/no-go criteria.</p>
+          <div class="template-top">
+            <div>
+              <p class="eyebrow" style="margin-bottom: 8px;" data-glean-edit-id="t-634e4080">Executive Alignment</p>
+              <h3 data-glean-edit-id="t-90a2ae4c">Hypothesis Storytelling Template</h3>
+            </div>
+            <span class="status-pill" data-glean-edit-id="t-5844f233">Publishing Soon</span>
           </div>
-          <span class="template-status" data-glean-edit-id="t-12967458">Publishing on GitHub soon</span>
+          <p data-glean-edit-id="t-53a3659e">A crisp narrative structure for commercial and monetisation bets: problem framing, sizing, guardrails, experiment design, and explicit go/no-go criteria.</p>
         </div>
+
         <div class="template-card" data-glean-id="template-sdd">
-          <div>
-            <p class="eyebrow" data-glean-edit-id="t-c3c9a536">AI-Native Workflow</p>
-            <h3 style="margin-top: 8px; margin-bottom: 10px;" data-glean-edit-id="t-3aa70ff0">Lightweight SDD Spec for PMs</h3>
-            <p data-glean-edit-id="t-e897fd46">A practical spec-driven development structure designed to pair product requirements with clickable Cursor HTML prototypes and clean engineering handoffs.</p>
+          <div class="template-top">
+            <div>
+              <p class="eyebrow" style="margin-bottom: 8px;" data-glean-edit-id="t-6fa5af1b">AI-Native Workflow</p>
+              <h3 data-glean-edit-id="t-f68e5938">Lightweight SDD Spec for PMs</h3>
+            </div>
+            <span class="status-pill" data-glean-edit-id="t-79946beb">Publishing Soon</span>
           </div>
-          <span class="template-status" data-glean-edit-id="t-996950da">Publishing on GitHub soon</span>
+          <p data-glean-edit-id="t-7ce25d92">A practical spec-driven development structure designed to pair product requirements with clickable Cursor HTML prototypes and clean engineering handoffs.</p>
         </div>
       </div>
     </section>
 
-    <section id="contact" class="contact-band" data-glean-id="contact-section">
-      <div class="contact-copy">
-        <p class="eyebrow" data-glean-edit-id="t-37f5b621">Get In Touch</p>
+    <section id="contact" class="footer-cta" data-glean-id="contact-section">
+      <div class="footer-cta-copy">
+        <p class="eyebrow" data-glean-edit-id="t-40f734ed">Get In Touch</p>
         <h2 data-glean-id="contact-heading" data-glean-edit-id="t-d6a3ae43">Open to product leadership conversations</h2>
-        <p data-glean-edit-id="t-2d31c627">Exploring Senior PM, Lead PM, Director, and Product Builder opportunities across Hong Kong and APAC.</p>
+        <p data-glean-edit-id="t-ab980d02">Based in Hong Kong (Permanent Resident). Exploring Senior PM, Lead PM, Director, and Product Builder opportunities across Hong Kong and APAC.</p>
       </div>
-      <div class="contact-actions" data-glean-edit-id="t-0f47f919">
+      <div class="footer-cta-actions" data-glean-edit-id="t-b6959226">
         <a class="btn-primary" href="https://www.linkedin.com/in/jfduley/" rel="noopener noreferrer">Message on LinkedIn</a>
         <a class="btn-secondary" href="https://github.com/joergenduley" rel="noopener noreferrer">View GitHub</a>
       </div>
@@ -1557,7 +1863,7 @@
   </main>
 
   <footer class="container" data-glean-id="site-footer">
-    <div class="footer-inner" data-glean-edit-id="t-5a051e11">
+    <div class="colophon" data-glean-edit-id="t-b0d2310c">
       <span>Joergen Fosseng Duley / Hong Kong</span>
       <span class="mono">joergenduley.github.io</span>
     </div>
@@ -1592,6 +1898,22 @@
         syncLabel();
       });
     })();
+
+    window.gleanArtifact = window.gleanArtifact || {};
+    window.gleanArtifact.revealElement = function(stableElementId) {
+      if (!stableElementId) return Promise.resolve();
+      var target = document.querySelector('[data-glean-id="' + CSS.escape(stableElementId) + '"]');
+      if (!target) return Promise.resolve();
+      var parentDetails = target.closest('details');
+      if (parentDetails && !parentDetails.open) {
+        parentDetails.open = true;
+      }
+      return new Promise(function(resolve) {
+        window.requestAnimationFrame(function() {
+          resolve();
+        });
+      });
+    };
 
     if (window.GleanBridge) {
       window.GleanBridge.postMessage({
