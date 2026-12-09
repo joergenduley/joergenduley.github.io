@@ -19,9 +19,13 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1326'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2360a5fa' stroke-width='2'/%3E%3Cpolygon points='20,12 17.6,17.6 12,20 14.4,14.4' fill='%2360a5fa'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="dns-prefetch" href="https://cloud.umami.is" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&display=swap" /></noscript>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="523f5d81-46fa-4eba-bd59-3c428e8f874f" data-domains="joergenduley.github.io"></script>
   <style>
     :root {
@@ -1491,7 +1495,7 @@
             </svg>
             <span>GitHub</span>
           </a>
-          <a class="btn btn-secondary" href="#case-studies">
+          <a class="btn btn-secondary" id="heroExploreBtn" href="#case-studies">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <polyline points="19 12 12 19 5 12"></polyline>
@@ -1874,7 +1878,7 @@
           <div class="profile-card">
             <div>
               <div class="profile-head">
-                <img class="avatar-photo" src="https://avatars.githubusercontent.com/u/5293227?v=4" alt="Joergen Fosseng Duley" width="68" height="68" />
+                <img class="avatar-photo" src="https://avatars.githubusercontent.com/u/5293227?v=4&s=136" alt="Joergen Fosseng Duley" width="68" height="68" loading="lazy" decoding="async" />
                 <div>
                   <div class="profile-name">Joergen Fosseng Duley</div>
                   <div class="profile-role">Senior Product Leader &amp; Product Builder</div>
@@ -2290,9 +2294,15 @@
       const EMAIL = 'joergen.duley@outlook.com';
       function trackEvent(name, data) {
         if (window.umami && typeof window.umami.track === 'function') {
-          try {
-            window.umami.track(name, data);
-          } catch (err) {}
+          setTimeout(function () {
+            try {
+              if (data) {
+                window.umami.track(name, data);
+              } else {
+                window.umami.track(name);
+              }
+            } catch (err) {}
+          }, 0);
         }
       }
       const root = document.documentElement;
@@ -2345,12 +2355,14 @@
         try {
           localStorage.setItem('jfd-theme', next);
         } catch (err) {}
+        trackEvent('toggle-theme', { theme: next });
       });
 
       mobileMenuBtn.addEventListener('click', function () {
         const isOpen = mobileDrawer.classList.toggle('open');
         mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
         mobileMenuIcon.innerHTML = isOpen ? CLOSE_ICON : MENU_ICON;
+        trackEvent('toggle-mobile-menu', { state: isOpen ? 'open' : 'close' });
       });
 
       document.querySelectorAll('.mobile-drawer-link').forEach(function (link) {
@@ -2358,8 +2370,29 @@
           mobileDrawer.classList.remove('open');
           mobileMenuBtn.setAttribute('aria-expanded', 'false');
           mobileMenuIcon.innerHTML = MENU_ICON;
+          trackEvent('click-nav', { target: link.getAttribute('data-nav'), location: 'mobile-drawer' });
         });
       });
+
+      document.querySelectorAll('.nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          trackEvent('click-nav', { target: link.getAttribute('data-nav'), location: 'topbar' });
+        });
+      });
+
+      const brandLink = document.querySelector('.brand');
+      if (brandLink) {
+        brandLink.addEventListener('click', function () {
+          trackEvent('click-nav', { target: 'top', location: 'topbar' });
+        });
+      }
+
+      const heroExploreBtn = document.getElementById('heroExploreBtn');
+      if (heroExploreBtn) {
+        heroExploreBtn.addEventListener('click', function () {
+          trackEvent('click-nav', { target: 'case-studies', location: 'hero' });
+        });
+      }
 
       function copyText(text, btn, defaultLabel) {
         const labelEl = btn.querySelector('.btn-label') || btn.querySelector('span');
@@ -2405,16 +2438,18 @@
         });
       });
 
+      let scrollBtnVisible = false;
       window.addEventListener('scroll', function () {
-        if (window.scrollY > 360) {
-          scrollTopBtn.classList.add('visible');
-        } else {
-          scrollTopBtn.classList.remove('visible');
+        const shouldShow = window.scrollY > 360;
+        if (shouldShow !== scrollBtnVisible) {
+          scrollBtnVisible = shouldShow;
+          scrollTopBtn.classList.toggle('visible', shouldShow);
         }
       }, { passive: true });
 
       scrollTopBtn.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        trackEvent('scroll-to-top');
       });
 
       const navLinks = document.querySelectorAll('[data-nav]');
@@ -2778,9 +2813,11 @@
         document.body.style.overflow = 'hidden';
       }
 
-      function closeModal() {
+      function closeModal(method) {
+        if (!modalBackdrop.classList.contains('open')) return;
         modalBackdrop.classList.remove('open');
         document.body.style.overflow = '';
+        trackEvent('close-modal', { method: method || 'button' });
       }
 
       document.querySelectorAll('[data-open-case]').forEach(function (btn) {
@@ -2795,13 +2832,13 @@
         });
       });
 
-      modalClose.addEventListener('click', closeModal);
+      modalClose.addEventListener('click', function () { closeModal('button'); });
       modalBackdrop.addEventListener('click', function (e) {
-        if (e.target === modalBackdrop) closeModal();
+        if (e.target === modalBackdrop) closeModal('backdrop');
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
-          closeModal();
+          closeModal('escape');
         }
       });
     })();
