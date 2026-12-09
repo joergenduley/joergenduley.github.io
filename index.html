@@ -40,7 +40,7 @@
       --border-hover: rgba(125, 190, 255, 0.48);
       --text-primary: #eef4fc;
       --text-secondary: #9fb2cc;
-      --text-muted: #6f84a3;
+      --text-muted: #8296b5;
       --accent-primary: #3b82f6;
       --accent-primary-btn: #2563eb;
       --accent-primary-bright: #60a5fa;
@@ -80,17 +80,17 @@
       --border-strong: rgba(30, 64, 175, 0.26);
       --border-hover: rgba(30, 64, 175, 0.44);
       --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
+      --text-secondary: #334155;
+      --text-muted: #52627a;
       --accent-primary: #1d4ed8;
       --accent-primary-btn: #1d4ed8;
-      --accent-primary-bright: #2563eb;
+      --accent-primary-bright: #1d4ed8;
       --accent-primary-soft: rgba(37, 99, 235, 0.10);
-      --accent-amber: #b4690e;
+      --accent-amber: #9a5508;
       --accent-amber-soft: rgba(180, 105, 14, 0.10);
-      --accent-sky: #0284c7;
+      --accent-sky: #0369a1;
       --accent-sky-soft: rgba(2, 132, 199, 0.10);
-      --accent-indigo: #4f46e5;
+      --accent-indigo: #4338ca;
       --accent-indigo-soft: rgba(79, 70, 229, 0.10);
       --accent-emerald: #047857;
       --accent-emerald-soft: rgba(4, 120, 87, 0.10);
@@ -1518,8 +1518,8 @@
           </p>
         </div>
 
-        <div class="filter-bar" role="tablist" aria-label="Filter case studies by focus area">
-          <button class="filter-btn active" type="button" data-filter="all">
+        <div class="filter-bar" role="group" aria-label="Filter case studies by focus area">
+          <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7"></rect>
               <rect x="14" y="3" width="7" height="7"></rect>
@@ -1528,21 +1528,21 @@
             </svg>
             <span>All (9)</span>
           </button>
-          <button class="filter-btn" type="button" data-filter="monetisation">
+          <button class="filter-btn" type="button" data-filter="monetisation" aria-pressed="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="12" y1="1" x2="12" y2="23"></line>
               <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
             <span>Monetisation</span>
           </button>
-          <button class="filter-btn" type="button" data-filter="growth">
+          <button class="filter-btn" type="button" data-filter="growth" aria-pressed="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
               <polyline points="17 6 23 6 23 12"></polyline>
             </svg>
             <span>Growth, Discovery &amp; Experiments</span>
           </button>
-          <button class="filter-btn" type="button" data-filter="platform">
+          <button class="filter-btn" type="button" data-filter="platform" aria-pressed="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
@@ -1550,7 +1550,7 @@
             </svg>
             <span>Platform &amp; Leadership</span>
           </button>
-          <button class="filter-btn" type="button" data-filter="ai">
+          <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
@@ -2478,7 +2478,11 @@
       filterBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           const filter = btn.getAttribute('data-filter');
-          filterBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          filterBtns.forEach(function (b) {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-pressed', String(isActive));
+          });
           caseCards.forEach(function (card) {
             const tracks = (card.getAttribute('data-tracks') || '').split(' ');
             const show = filter === 'all' || tracks.indexOf(filter) !== -1;
