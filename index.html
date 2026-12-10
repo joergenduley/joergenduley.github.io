@@ -993,6 +993,173 @@
       color: var(--text-secondary);
     }
 
+    /* Side Projects */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      padding: 24px 26px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .project-card-featured {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 172px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .project-card-featured {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .project-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .project-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill-emerald {
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .status-pill-blue {
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+    }
+
+    .project-platform {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .project-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+      margin-bottom: 12px;
+    }
+
+    .project-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .project-highlights li {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .project-highlights li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-primary-bright);
+    }
+
+    .project-phone-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .project-phone-frame {
+      width: 172px;
+      max-width: 100%;
+      padding: 6px;
+      border-radius: 28px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] .project-phone-frame {
+      background: #1e293b;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    }
+
+    @media (max-width: 640px) {
+      .project-phone-frame {
+        max-width: 176px;
+      }
+    }
+
+    .project-phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 22px;
+    }
+
     /* Experience Timeline and Education/Recognition */
     .timeline-list {
       border-radius: var(--radius-lg);
@@ -1505,6 +1672,7 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a class="nav-link active" href="#case-studies" data-nav="case-studies">Case Studies</a>
+        <a class="nav-link" href="#projects" data-nav="projects">Projects</a>
         <a class="nav-link" href="#about" data-nav="about">About</a>
         <a class="nav-link" href="#experience" data-nav="experience">Experience</a>
         <a class="nav-link" href="#templates" data-nav="templates">Templates</a>
@@ -1532,6 +1700,7 @@
     <div class="mobile-drawer" id="mobileDrawer">
       <div class="mobile-drawer-links">
         <a class="mobile-drawer-link" href="#case-studies" data-nav="case-studies">Case Studies</a>
+        <a class="mobile-drawer-link" href="#projects" data-nav="projects">Projects</a>
         <a class="mobile-drawer-link" href="#about" data-nav="about">About</a>
         <a class="mobile-drawer-link" href="#experience" data-nav="experience">Experience</a>
         <a class="mobile-drawer-link" href="#templates" data-nav="templates">Templates</a>
@@ -1951,6 +2120,80 @@
       </div>
     </section>
 
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Side Projects</span>
+            <h2>Currently building with AI</h2>
+          </div>
+          <p class="section-subtitle">
+            Hands-on projects I build outside day-to-day work using vibe coding, spec-driven workflows, and AI coding tools.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card project-card-featured">
+            <div class="project-body">
+              <div>
+                <div class="project-meta-row">
+                  <span class="status-pill status-pill-emerald">Active Prototype</span>
+                  <span class="project-platform">iOS · SwiftUI</span>
+                </div>
+                <h3 class="project-title">Chatfer</h3>
+                <p class="project-desc">
+                  An independent iOS social meetup app I'm vibe coding from scratch in SwiftUI, architected for a Supabase backend. Designed around low-pressure, in-person meetups rather than endless swiping.
+                </p>
+                <ul class="project-highlights">
+                  <li>Interest-based matching with progressive photo-unblur privacy tied to accepted meetups</li>
+                  <li>Meetup-gated chat unlock, custom design system, and safety controls</li>
+                  <li>Apple on-device FoundationModels integration for personalized icebreakers</li>
+                </ul>
+              </div>
+              <div class="tag-cloud">
+                <span class="topic-chip">Vibe Coding</span>
+                <span class="topic-chip">SwiftUI</span>
+                <span class="topic-chip">Apple FoundationModels</span>
+                <span class="topic-chip">Supabase Architecture</span>
+                <span class="topic-chip">Antigravity &amp; Cursor</span>
+              </div>
+            </div>
+            <div class="project-phone-wrap">
+              <div class="project-phone-frame">
+                <img src="/chatfer-preview.png" alt="Chatfer iOS app splash screen showing a cat floating on a balloon and a Get Started button" width="470" height="1024" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-body">
+              <div>
+                <div class="project-meta-row">
+                  <span class="status-pill status-pill-blue">Live</span>
+                  <span class="project-platform">Web · GitHub Pages</span>
+                </div>
+                <h3 class="project-title">Personal Portfolio (joergenduley.github.io)</h3>
+                <p class="project-desc">
+                  Designed, vibe-coded, and shipped as a single-file static site with zero framework bloat. Built to show concrete product work, architecture diagrams, and reusable PM templates without hiding behind decks.
+                </p>
+                <ul class="project-highlights">
+                  <li>Zero runtime dependencies with hand-tuned dark and light themes</li>
+                  <li>Filterable case studies with deep-linked modals and custom inline SVGs</li>
+                  <li>One-click Markdown templates and privacy-friendly Umami analytics</li>
+                </ul>
+              </div>
+              <div class="tag-cloud">
+                <span class="topic-chip">Vibe Coding</span>
+                <span class="topic-chip">HTML / CSS / JS</span>
+                <span class="topic-chip">Claude &amp; GPT</span>
+                <span class="topic-chip">GitHub Pages</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="about">
       <div class="container">
         <div class="section-header">
@@ -2094,15 +2337,15 @@
             </div>
             <h3 class="personal-title">Languages and AI-native workflows</h3>
             <p class="personal-desc">
-              Right now, I'm learning Chinese (Mandarin and Cantonese) and Japanese. On the work side, I'm getting familiar with Antigravity and sharpening my habits around AI-native workflows, testing setups, and developer tools.
+              Right now, I'm learning Chinese (Mandarin and Cantonese) and Japanese. On the building side, I'm vibe coding Chatfer in SwiftUI and refining AI-native workflows across Antigravity, Cursor, and spec-driven development.
             </p>
             <div class="tag-cloud">
               <span class="topic-chip">Mandarin</span>
               <span class="topic-chip">Cantonese</span>
               <span class="topic-chip">Japanese</span>
-              <span class="topic-chip">Antigravity</span>
-              <span class="topic-chip">AI-native workflows</span>
-              <span class="topic-chip">SDD &amp; Cursor</span>
+              <span class="topic-chip">Vibe coding</span>
+              <span class="topic-chip">Antigravity &amp; Cursor</span>
+              <span class="topic-chip">SwiftUI</span>
             </div>
           </div>
 
@@ -2542,7 +2785,7 @@
       });
 
       const navLinks = document.querySelectorAll('[data-nav]');
-      const sections = ['case-studies', 'about', 'experience', 'templates', 'contact']
+      const sections = ['case-studies', 'projects', 'about', 'experience', 'templates', 'contact']
         .map(function (id) { return document.getElementById(id); })
         .filter(Boolean);
 
