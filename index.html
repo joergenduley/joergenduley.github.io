@@ -1116,12 +1116,12 @@
     /* Side Projects */
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
       align-items: stretch;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 1024px) {
       .projects-grid {
         grid-template-columns: 1fr;
       }
@@ -1130,31 +1130,218 @@
     .project-card {
       display: flex;
       flex-direction: column;
-      padding: 24px 26px;
+      padding: 20px 22px 22px;
       border-radius: var(--radius-lg);
       background: var(--surface-card);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-card);
     }
 
-    .project-card-featured {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 172px;
-      gap: 24px;
+    .project-visual {
+      height: 172px;
+      border-radius: var(--radius-md);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+      overflow: hidden;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
 
-    @media (max-width: 640px) {
-      .project-card-featured {
-        grid-template-columns: 1fr;
-      }
+    .project-visual-phone {
+      align-items: flex-end;
+      padding: 14px 14px 0;
+    }
+
+    .project-phone-crop {
+      width: 196px;
+      height: 156px;
+      padding: 5px 5px 0;
+      border-radius: 20px 20px 0 0;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-bottom: 0;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .project-phone-crop {
+      background: #1e293b;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    .project-phone-crop img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 38%;
+      border-radius: 15px 15px 0 0;
+    }
+
+    .project-mini-window {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mini-win-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-inset);
+    }
+
+    .mini-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .mini-win-title {
+      margin-left: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-win-body {
+      flex: 1;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-node {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .mini-node-accent {
+      background: var(--accent-primary-soft);
+      border-color: var(--border-strong);
+      color: var(--accent-primary-bright);
+    }
+
+    .mini-arrow {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--accent-emerald);
+      white-space: nowrap;
+    }
+
+    .mini-log-line {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--accent-emerald);
+    }
+
+    .mini-site-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      flex: 1;
+    }
+
+    .mini-site-tile {
+      border-radius: 6px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+    }
+
+    .mini-site-tile.is-accent {
+      background: var(--accent-primary-soft);
+      border-color: var(--border-strong);
+      color: var(--accent-primary-bright);
+    }
+
+    .mini-site-bar {
+      height: 4px;
+      width: 72%;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+
+    .mini-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-subtle);
     }
 
     .project-body {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      height: 100%;
       justify-content: space-between;
       gap: 16px;
     }
@@ -1249,20 +1436,26 @@
 
     .project-footer {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .project-footer-meta {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .project-link {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
       color: var(--accent-primary-bright);
       text-decoration: none;
       white-space: nowrap;
-      transition: opacity 0.15s ease;
     }
 
     .project-link:hover {
@@ -1270,38 +1463,10 @@
       text-underline-offset: 3px;
     }
 
-    .project-phone-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .project-phone-frame {
-      width: 172px;
-      max-width: 100%;
-      padding: 6px;
-      border-radius: 28px;
-      background: #0f172a;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-    }
-
-    html[data-theme="light"] .project-phone-frame {
-      background: #1e293b;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
-    }
-
-    @media (max-width: 640px) {
-      .project-phone-frame {
-        max-width: 176px;
-      }
-    }
-
-    .project-phone-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 22px;
+    .project-muted-note {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
     /* Experience Timeline and Education/Recognition */
@@ -1975,7 +2140,12 @@
         </div>
 
         <div class="projects-grid">
-          <article class="project-card project-card-featured">
+          <article class="project-card">
+            <div class="project-visual project-visual-phone">
+              <div class="project-phone-crop">
+                <img src="/chatfer-preview.png" alt="Chatfer iOS app splash screen showing a cat floating on a balloon" width="470" height="1024" loading="lazy" decoding="async" />
+              </div>
+            </div>
             <div class="project-body">
               <div>
                 <div class="project-meta-row">
@@ -1984,30 +2154,51 @@
                 </div>
                 <h3 class="project-title">Chatfer</h3>
                 <p class="project-desc">
-                  An independent iOS social meetup app I'm building from scratch in SwiftUI using agentic coding, architected for a Supabase backend. Designed around low-pressure, in-person meetups rather than endless swiping.
+                  An independent iOS social meetup app I'm building from scratch in SwiftUI using agentic coding and a Supabase architecture. Designed around low-pressure, in-person meetups rather than endless swiping.
                 </p>
                 <ul class="project-highlights">
                   <li>Interest-based matching with progressive photo-unblur privacy tied to accepted meetups</li>
-                  <li>Meetup-gated chat unlock, custom design system, and safety controls</li>
-                  <li>Apple on-device FoundationModels integration for personalized icebreakers</li>
+                  <li>Meetup-gated chat unlock, custom SwiftUI design system, and safety controls</li>
+                  <li>Apple on-device FoundationModels integration for personalized conversation icebreakers</li>
                 </ul>
               </div>
-              <div class="tag-cloud">
-                <span class="topic-chip">Agentic Coding</span>
-                <span class="topic-chip">SwiftUI</span>
-                <span class="topic-chip">Apple FoundationModels</span>
-                <span class="topic-chip">Supabase Architecture</span>
-                <span class="topic-chip">Antigravity &amp; Cursor</span>
-              </div>
-            </div>
-            <div class="project-phone-wrap">
-              <div class="project-phone-frame">
-                <img src="/chatfer-preview.png" alt="Chatfer iOS app splash screen showing a cat floating on a balloon and a Get Started button" width="470" height="1024" loading="lazy" decoding="async" />
+              <div class="project-footer">
+                <div class="tag-cloud">
+                  <span class="topic-chip">Agentic Coding</span>
+                  <span class="topic-chip">SwiftUI</span>
+                  <span class="topic-chip">FoundationModels</span>
+                  <span class="topic-chip">Supabase</span>
+                </div>
+                <div class="project-footer-meta">
+                  <span class="project-muted-note">Private repo · In progress</span>
+                </div>
               </div>
             </div>
           </article>
 
           <article class="project-card">
+            <div class="project-visual" aria-hidden="true">
+              <div class="project-mini-window">
+                <div class="mini-win-bar">
+                  <span class="mini-dot"></span>
+                  <span class="mini-dot"></span>
+                  <span class="mini-dot"></span>
+                  <span class="mini-win-title">audit.log · mode 0600</span>
+                </div>
+                <div class="mini-win-body">
+                  <div class="mini-flow-row">
+                    <span class="mini-node">Antigravity</span>
+                    <span class="mini-arrow">GET →</span>
+                    <span class="mini-node mini-node-accent">MS Graph</span>
+                  </div>
+                  <div class="mini-log-line">[23:21] Listed 20 inbox previews (no bodies read)</div>
+                  <div class="mini-pills">
+                    <span class="mini-pill">Mail.Read</span>
+                    <span class="mini-pill">Calendars.Read</span>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="project-body">
               <div>
                 <div class="project-meta-row">
@@ -2016,11 +2207,11 @@
                 </div>
                 <h3 class="project-title">Personal Outlook Read-Only MCP</h3>
                 <p class="project-desc">
-                  I use personal Outlook rather than Gmail, and Antigravity has no native Outlook integration. Rather than give a third-party MCP server access to my inbox, I agentic-coded a zero-dependency local MCP server backed by my own read-only Azure app registration.
+                  I use personal Outlook instead of Gmail, and my main AI agent (Google Antigravity) has no native Outlook integration. Rather than trust a third-party MCP server with my inbox, I built a local read-only MCP server connected to my own Azure app.
                 </p>
                 <ul class="project-highlights">
-                  <li>Enforces read-only access at two layers via Microsoft Graph (Mail.Read and Calendars.Read scopes plus HTTP GET-only requests)</li>
-                  <li>Zero external packages, running locally on Python stdlib with 0600 token storage and on-demand HTTPS connections</li>
+                  <li>Enforces read-only access at two layers via Microsoft Graph (Mail.Read, Calendars.Read, and GET-only calls)</li>
+                  <li>Zero external packages, running locally on Python stdlib with 0600 tokens and on-demand HTTPS</li>
                   <li>Writes a timestamped, plain-English audit log explaining every tool call, query, and result</li>
                 </ul>
               </div>
@@ -2030,35 +2221,72 @@
                   <span class="topic-chip">Agentic Coding</span>
                   <span class="topic-chip">Microsoft Graph</span>
                   <span class="topic-chip">OAuth 2.0</span>
-                  <span class="topic-chip">Antigravity</span>
                 </div>
-                <a class="project-link" href="https://github.com/joergenduley/outlook-readonly-mcp" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+                <div class="project-footer-meta">
+                  <a class="project-link" href="https://github.com/joergenduley/outlook-readonly-mcp" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+                </div>
               </div>
             </div>
           </article>
 
           <article class="project-card">
+            <div class="project-visual" aria-hidden="true">
+              <div class="project-mini-window">
+                <div class="mini-win-bar">
+                  <span class="mini-dot"></span>
+                  <span class="mini-dot"></span>
+                  <span class="mini-dot"></span>
+                  <span class="mini-win-title">joergenduley.github.io</span>
+                </div>
+                <div class="mini-win-body">
+                  <div class="mini-site-grid">
+                    <div class="mini-site-tile is-accent">
+                      <span>Case 01</span>
+                      <span class="mini-site-bar"></span>
+                    </div>
+                    <div class="mini-site-tile">
+                      <span>Case 02</span>
+                      <span class="mini-site-bar"></span>
+                    </div>
+                    <div class="mini-site-tile">
+                      <span>Case 03</span>
+                      <span class="mini-site-bar"></span>
+                    </div>
+                  </div>
+                  <div class="mini-stat-row">
+                    <span>1 HTML file</span>
+                    <span>0 deps</span>
+                    <span>9 case studies</span>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="project-body">
               <div>
                 <div class="project-meta-row">
                   <span class="status-pill status-pill-blue">Live</span>
                   <span class="project-platform">Web · GitHub Pages</span>
                 </div>
-                <h3 class="project-title">Personal Portfolio (joergenduley.github.io)</h3>
+                <h3 class="project-title">Personal Portfolio</h3>
                 <p class="project-desc">
-                  Designed, agentic-coded, and shipped as a single-file static site with zero framework bloat. Built to show concrete product work, architecture diagrams, and reusable PM templates without hiding behind decks.
+                  Designed, agentic-coded, and shipped as a single-file static site with zero framework bloat. Built to show concrete product work, architecture diagrams, and reusable PM templates without hiding behind slide decks.
                 </p>
                 <ul class="project-highlights">
-                  <li>Zero runtime dependencies with hand-tuned dark and light themes</li>
-                  <li>Filterable case studies with deep-linked modals and custom inline SVGs</li>
-                  <li>One-click Markdown templates and privacy-friendly Umami analytics</li>
+                  <li>Zero runtime dependencies with hand-tuned dark and light themes in one HTML file</li>
+                  <li>Filterable case studies with deep-linked modals and custom inline architecture SVGs</li>
+                  <li>One-click Markdown PM templates and privacy-friendly Umami analytics</li>
                 </ul>
               </div>
-              <div class="tag-cloud">
-                <span class="topic-chip">Agentic Coding</span>
-                <span class="topic-chip">HTML / CSS / JS</span>
-                <span class="topic-chip">Claude &amp; GPT</span>
-                <span class="topic-chip">GitHub Pages</span>
+              <div class="project-footer">
+                <div class="tag-cloud">
+                  <span class="topic-chip">Agentic Coding</span>
+                  <span class="topic-chip">HTML / CSS / JS</span>
+                  <span class="topic-chip">Inline SVG</span>
+                  <span class="topic-chip">GitHub Pages</span>
+                </div>
+                <div class="project-footer-meta">
+                  <a class="project-link" href="https://github.com/joergenduley/joergenduley.github.io" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+                </div>
               </div>
             </div>
           </article>
