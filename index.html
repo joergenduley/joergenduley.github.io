@@ -815,6 +815,75 @@
       border-color: var(--border-hover);
     }
 
+    /* Recommendations Band */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .rec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rec-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .rec-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+      border: 1px solid transparent;
+    }
+
+    .rec-quote {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.64;
+      flex: 1;
+      border-left: 2px solid var(--border-strong);
+      padding-left: 14px;
+    }
+
+    .rec-author {
+      padding-top: 2px;
+    }
+
+    .rec-name {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .rec-role {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    .rec-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
     /* About and How I Work Split + Personal Focus Strip */
     .split-grid {
       display: grid;
@@ -1710,6 +1779,7 @@
       }
 
       .case-card,
+      .rec-card,
       .timeline-row,
       .pillar-card,
       .project-card,
@@ -1729,6 +1799,7 @@
       .hero-bio,
       .section-subtitle,
       .summary-text,
+      .rec-quote,
       .profile-story,
       .pillar-desc,
       .personal-desc,
@@ -2097,11 +2168,11 @@
               </div>
               <div class="summary-row">
                 <span class="summary-label">Approach</span>
-                <span class="summary-text">Paired short GitHub specs with clickable Cursor prototypes and ML prompts.</span>
+                <span class="summary-text">Led SEEK's first spec-driven development (SDD) sprint with GitHub specs, clickable Cursor prototypes, and ML prompts.</span>
               </div>
               <div class="summary-row is-result">
                 <span class="summary-label">Result</span>
-                <span class="summary-text">Cut prep time from 2 months to 3 weeks and lifted conversion 16% vs control.</span>
+                <span class="summary-text">Cut prep time from 2 months to 3 weeks, scaled SDD into SEEK's org-wide model, and lifted conversion 16%.</span>
               </div>
             </div>
             <div class="case-card-footer">
@@ -2277,6 +2348,61 @@
               <button class="card-action-btn" type="button" data-open-case="vipps">Read case study &rarr;</button>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="recommendations">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Recommendations</span>
+            <h2>What leaders say</h2>
+          </div>
+          <p class="section-subtitle">
+            Selected excerpts from LinkedIn recommendations by managers and senior product leaders I've worked with.
+          </p>
+        </div>
+
+        <div class="rec-grid">
+          <figure class="rec-card">
+            <span class="rec-tag tone-indigo">AI &amp; Spec-Driven Delivery</span>
+            <blockquote class="rec-quote">
+              "He was the product lead on our very first spec-driven development (SDD) sprint. That sprint succeeded and became the model we scaled across the organisation, and Joergen is a big part of why... He's calm, clear and brilliant at getting people moving in the same direction fast."
+            </blockquote>
+            <figcaption class="rec-author">
+              <div class="rec-name">Josh C.</div>
+              <div class="rec-role">Senior Product Leader, SEEK · Dec 2026</div>
+            </figcaption>
+          </figure>
+
+          <figure class="rec-card">
+            <span class="rec-tag tone-blue">Growth &amp; Experimentation</span>
+            <blockquote class="rec-quote">
+              "In the space of 12 months, we released more than 30 experiments that drove significant growth in MAU and applications... Joergen is incredibly diligent and data-driven, with a genuine growth mindset. He's also a great communicator."
+            </blockquote>
+            <figcaption class="rec-author">
+              <div class="rec-name">Leon B.</div>
+              <div class="rec-role">Principal Product Builder Practice Manager, SEEK (Direct Manager) · Dec 2026</div>
+            </figcaption>
+          </figure>
+
+          <figure class="rec-card">
+            <span class="rec-tag tone-emerald">Technical Depth &amp; Leadership</span>
+            <blockquote class="rec-quote">
+              "Joergen combines strong technical depth with a clear strategic vision, allowing him to bridge the gap between engineering realities and business needs... He is proactive, reliable, and brings a calm, solution-oriented mindset to complex problems."
+            </blockquote>
+            <figcaption class="rec-author">
+              <div class="rec-name">Pablo C., PhD</div>
+              <div class="rec-role">AI &amp; Data Strategy Executive (Direct Manager, Weavit) · Dec 2026</div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="rec-footer">
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/jfduley/details/recommendations/" target="_blank" rel="noopener noreferrer" data-umami-event="click-linkedin-recommendations">
+            <span>Read full recommendations on LinkedIn &rarr;</span>
+          </a>
         </div>
       </div>
     </section>
@@ -3038,7 +3164,7 @@
           metrics: [
             { label: 'Cycle Time', value: '2 months to 3 weeks' },
             { label: 'ML Feature Lift', value: '+16% conversion vs control' },
-            { label: 'Adoption', value: '3+ initiatives piloted' }
+            { label: 'Adoption', value: 'Scaled org-wide at SEEK' }
           ],
           diagramCaption: 'Replacing slow static PRDs with GitHub specs and clickable prototypes',
           diagramSvg: '<svg role="img" aria-label="Diagram comparing old 2-month static PRD process with a 3-step AI workflow: GitHub SDD Spec, clickable human-checked Cursor prototype, and 3 weeks build-ready with +16% ML prompt lift" viewBox="0 0 720 150" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="18" width="692" height="44" rx="8" fill="#0c162b" stroke="#6f84a3" stroke-opacity="0.35"/><text x="32" y="44" fill="#9fb2cc" font-family="JetBrains Mono, monospace" font-size="11.5">OLD: Static PRDs + back-and-forth edge-case reviews  ->  up to 2 months to build-ready</text><rect x="14" y="80" width="205" height="54" rx="10" fill="#131936" stroke="#818cf8" stroke-width="1.5"/><text x="116" y="103" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">1. GITHUB SDD SPEC</text><text x="116" y="122" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Co-authored with eng</text><path d="M219 107 L253 107" stroke="#818cf8" stroke-width="1.6"/><polygon points="253,102 262,107 253,112" fill="#818cf8"/><rect x="264" y="80" width="215" height="54" rx="10" fill="#131936" stroke="#818cf8" stroke-width="1.5"/><text x="371" y="103" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">2. CURSOR PROTOTYPE</text><text x="371" y="122" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Clickable HTML, human-checked</text><path d="M479 107 L513 107" stroke="#818cf8" stroke-width="1.6"/><polygon points="513,102 522,107 513,112" fill="#818cf8"/><rect x="524" y="80" width="182" height="54" rx="10" fill="#0c162b" stroke="#34d399" stroke-width="1.5"/><text x="615" y="103" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">3. 3 WEEKS BUILD-READY</text><text x="615" y="122" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">+16% ML prompt lift</text></svg>',
@@ -3046,8 +3172,8 @@
             { label: 'The Problem', text: 'Going from an idea to a build-ready engineering spec was taking up to 2 months. Long written documents hid edge cases until design or engineering started building.' },
             { label: 'Team & Constraints', text: 'We needed a way to use AI tools that engineers actually trusted on live monetisation work, without lowering review quality.' },
             { label: 'Key Decisions', text: 'Writing longer PRDs wasn\'t going to fix it. I paired short GitHub specs with clickable HTML prototypes built in Cursor so product, design, and engineering could click through real screens and catch edge cases early.' },
-            { label: 'What We Built', text: 'I piloted spec-driven development (SDD) on 3+ projects, co-wrote shared GitHub spec standards with engineering, built a clickable HTML upgrade prototype, and launched ML-based dynamic value prompts.' },
-            { label: 'Results', text: 'Prep time dropped from 2 months to 3 weeks. I also helped peers adopt these workflows, and the dynamic value prompts lifted upgrade conversion 16% over control.' }
+            { label: 'What We Built', text: 'I was the product lead on SEEK\'s very first spec-driven development (SDD) sprint, aligning engineering, stakeholders, and owning teams across cross-team codebase builds. I piloted SDD across 3+ initiatives, co-wrote shared GitHub spec standards, built a clickable HTML upgrade prototype, and launched ML-based dynamic value prompts.' },
+            { label: 'Results', text: 'Prep time dropped from 2 months to 3 weeks. That first SDD sprint became the model scaled across SEEK, I helped peers adopt these workflows, and the dynamic value prompts lifted upgrade conversion 16% over control.' }
           ]
         },
         {
