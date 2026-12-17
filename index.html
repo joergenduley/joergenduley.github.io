@@ -1447,7 +1447,10 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow-modal);
-      position: relative;
+      position: fixed;
+      inset: 0;
+      height: fit-content;
+      overscroll-behavior: contain;
     }
 
     dialog.modal-dialog:not([open]) {
@@ -3261,7 +3264,7 @@
           } else {
             modalDialog.setAttribute('open', '');
           }
-          modalClose.focus();
+          modalClose.focus({ preventScroll: true });
         }
         modalDialog.scrollTop = 0;
       }
@@ -3335,7 +3338,7 @@
         }
         modalTitle.textContent = '';
         if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-          lastFocusedEl.focus();
+          lastFocusedEl.focus({ preventScroll: true });
         }
         lastFocusedEl = null;
 
@@ -3345,7 +3348,7 @@
             try {
               history.back();
             } catch (err) {}
-          } else if (window.location.hash.indexOf('#case-') === 0 || window.location.hash.indexOf('#template-') === 0) {
+          } else if ((window.location.hash.indexOf('#case-') === 0 && window.location.hash !== '#case-studies') || window.location.hash.indexOf('#template-') === 0) {
             try {
               history.replaceState(null, '', window.location.pathname + window.location.search);
             } catch (err) {}
@@ -3358,7 +3361,7 @@
 
       function handleDeepLink(source) {
         const hash = window.location.hash || '';
-        if (hash.indexOf('#case-') === 0) {
+        if (hash.indexOf('#case-') === 0 && hash !== '#case-studies') {
           openCaseModal(hash.slice(6), source || 'direct-link');
         } else if (hash.indexOf('#template-') === 0) {
           openTemplateModal(hash.slice(10), source || 'direct-link');
