@@ -1116,7 +1116,7 @@
     /* Side Projects */
     .projects-grid {
       display: grid;
-      grid-template-columns: 1.38fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
       align-items: stretch;
     }
@@ -1138,6 +1138,7 @@
     }
 
     .project-card-featured {
+      grid-column: 1 / -1;
       display: grid;
       grid-template-columns: minmax(0, 1fr) 172px;
       gap: 24px;
@@ -1244,6 +1245,29 @@
       height: 5px;
       border-radius: 50%;
       background: var(--accent-primary-bright);
+    }
+
+    .project-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent-primary-bright);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .project-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     .project-phone-wrap {
@@ -1979,6 +2003,36 @@
             <div class="project-phone-wrap">
               <div class="project-phone-frame">
                 <img src="/chatfer-preview.png" alt="Chatfer iOS app splash screen showing a cat floating on a balloon and a Get Started button" width="470" height="1024" loading="lazy" decoding="async" />
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-body">
+              <div>
+                <div class="project-meta-row">
+                  <span class="status-pill status-pill-blue">Live</span>
+                  <span class="project-platform">MCP · Python Stdlib</span>
+                </div>
+                <h3 class="project-title">Personal Outlook Read-Only MCP</h3>
+                <p class="project-desc">
+                  I use personal Outlook rather than Gmail, and Antigravity has no native Outlook integration. Rather than give a third-party MCP server access to my inbox, I agentic-coded a zero-dependency local MCP server backed by my own read-only Azure app registration.
+                </p>
+                <ul class="project-highlights">
+                  <li>Enforces read-only access at two layers via Microsoft Graph (Mail.Read and Calendars.Read scopes plus HTTP GET-only requests)</li>
+                  <li>Zero external packages, running locally on Python stdlib with 0600 token storage and on-demand HTTPS connections</li>
+                  <li>Writes a timestamped, plain-English audit log explaining every tool call, query, and result</li>
+                </ul>
+              </div>
+              <div class="project-footer">
+                <div class="tag-cloud">
+                  <span class="topic-chip">MCP</span>
+                  <span class="topic-chip">Agentic Coding</span>
+                  <span class="topic-chip">Microsoft Graph</span>
+                  <span class="topic-chip">OAuth 2.0</span>
+                  <span class="topic-chip">Antigravity</span>
+                </div>
+                <a class="project-link" href="https://github.com/joergenduley/outlook-readonly-mcp" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
               </div>
             </div>
           </article>
