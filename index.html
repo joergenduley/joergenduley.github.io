@@ -816,28 +816,45 @@
     }
 
     /* Recommendations Band */
-    .rec-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+    #recommendations {
+      padding: 52px 0 44px;
     }
 
-    @media (max-width: 900px) {
-      .rec-grid {
-        grid-template-columns: 1fr;
-      }
+    #recommendations .section-header {
+      margin-bottom: 24px;
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .rec-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 22px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      padding: 22px 24px;
       border-radius: var(--radius-lg);
       background: var(--surface-card);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-card);
+    }
+
+    @media (max-width: 820px) {
+      .rec-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 20px;
+      }
+    }
+
+    .rec-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
     }
 
     .rec-tag {
@@ -851,37 +868,38 @@
       border: 1px solid transparent;
     }
 
-    .rec-quote {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.64;
-      flex: 1;
-      border-left: 2px solid var(--border-strong);
-      padding-left: 14px;
-    }
-
-    .rec-author {
-      padding-top: 2px;
-    }
-
     .rec-name {
       font-family: var(--font-display);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .rec-role {
-      font-size: 0.81rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       line-height: 1.45;
       margin-top: 2px;
     }
 
+    .rec-quote {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      border-left: 2px solid var(--border-strong);
+      padding-left: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .rec-quote {
+        padding-left: 14px;
+      }
+    }
+
     .rec-footer {
-      margin-top: 20px;
+      margin-top: 18px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     /* About and How I Work Split + Personal Focus Strip */
@@ -2357,45 +2375,51 @@
         <div class="section-header">
           <div>
             <span class="section-eyebrow">Recommendations</span>
-            <h2>What leaders say</h2>
+            <h2>Feedback from people I've worked with</h2>
           </div>
           <p class="section-subtitle">
-            Selected excerpts from LinkedIn recommendations by managers and senior product leaders I've worked with.
+            A few notes from managers and senior product leaders I've worked with.
           </p>
         </div>
 
-        <div class="rec-grid">
+        <div class="rec-list">
           <figure class="rec-card">
-            <span class="rec-tag tone-indigo">AI &amp; Spec-Driven Delivery</span>
+            <figcaption class="rec-meta">
+              <span class="rec-tag tone-indigo">AI &amp; Spec-Driven Delivery</span>
+              <div>
+                <div class="rec-name">Josh C.</div>
+                <div class="rec-role">Senior Product Leader, SEEK · Dec 2026</div>
+              </div>
+            </figcaption>
             <blockquote class="rec-quote">
               "He was the product lead on our very first spec-driven development (SDD) sprint. That sprint succeeded and became the model we scaled across the organisation, and Joergen is a big part of why. He got engineering, stakeholders and the owning teams aligned at breakneck speed, so the sprint never stalled waiting on a decision. He's calm, clear and brilliant at getting people moving in the same direction fast."
             </blockquote>
-            <figcaption class="rec-author">
-              <div class="rec-name">Josh C.</div>
-              <div class="rec-role">Senior Product Leader, SEEK · Dec 2026</div>
-            </figcaption>
           </figure>
 
           <figure class="rec-card">
-            <span class="rec-tag tone-blue">Growth &amp; Experimentation</span>
+            <figcaption class="rec-meta">
+              <span class="rec-tag tone-blue">Growth &amp; Experimentation</span>
+              <div>
+                <div class="rec-name">Leon B.</div>
+                <div class="rec-role">Principal Product Builder Practice Manager, SEEK (Direct Manager) · Dec 2026</div>
+              </div>
+            </figcaption>
             <blockquote class="rec-quote">
               "In the space of 12 months, we released more than 30 experiments that drove significant growth in MAU and applications, creating real value for our candidates and the business. Just as importantly, the overarching learnings helped inform the future strategic direction of our mobile apps. Joergen is incredibly diligent and data-driven, with a genuine growth mindset. He's also a great communicator."
             </blockquote>
-            <figcaption class="rec-author">
-              <div class="rec-name">Leon B.</div>
-              <div class="rec-role">Principal Product Builder Practice Manager, SEEK (Direct Manager) · Dec 2026</div>
-            </figcaption>
           </figure>
 
           <figure class="rec-card">
-            <span class="rec-tag tone-emerald">Technical Depth &amp; Leadership</span>
+            <figcaption class="rec-meta">
+              <span class="rec-tag tone-emerald">Technical Depth &amp; Leadership</span>
+              <div>
+                <div class="rec-name">Pablo C., PhD</div>
+                <div class="rec-role">AI &amp; Data Strategy Executive (Direct Manager, Weavit) · Dec 2026</div>
+              </div>
+            </figcaption>
             <blockquote class="rec-quote">
               "Joergen combines strong technical depth with a clear strategic vision, allowing him to bridge the gap between engineering realities and business needs. Thanks to Joergen, the team stayed focused and consistently delivered high-impact work. He is proactive, reliable, and brings a calm, solution-oriented mindset to complex problems. Any organisation looking for a sharp product leader who can execute under pressure would be lucky to have him."
             </blockquote>
-            <figcaption class="rec-author">
-              <div class="rec-name">Pablo C., PhD</div>
-              <div class="rec-role">AI &amp; Data Strategy Executive (Direct Manager, Weavit) · Dec 2026</div>
-            </figcaption>
           </figure>
         </div>
 
