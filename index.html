@@ -181,6 +181,14 @@
       scroll-behavior: smooth;
       scrollbar-width: thin;
       scrollbar-color: var(--accent-primary) var(--bg-canvas);
+      scrollbar-gutter: stable;
+    }
+
+    html.modal-open,
+    html.modal-open body,
+    html:has(dialog.modal-dialog[open]),
+    html:has(dialog.modal-dialog[open]) body {
+      overflow: hidden;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1461,6 +1469,7 @@
       background: rgba(3, 7, 16, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      overscroll-behavior: none;
     }
 
     .modal-inner {
@@ -3259,6 +3268,7 @@
       function showDialogIfClosed() {
         if (!modalDialog.open) {
           lastFocusedEl = document.activeElement;
+          root.classList.add('modal-open');
           if (typeof modalDialog.showModal === 'function') {
             modalDialog.showModal();
           } else {
@@ -3331,6 +3341,7 @@
 
       function closeModal(method, fromPopstate) {
         if (!modalDialog.open) return;
+        root.classList.remove('modal-open');
         if (typeof modalDialog.close === 'function') {
           modalDialog.close();
         } else {
@@ -3389,6 +3400,9 @@
       modalDialog.addEventListener('cancel', function (e) {
         e.preventDefault();
         closeModal('escape');
+      });
+      modalDialog.addEventListener('close', function () {
+        root.classList.remove('modal-open');
       });
 
       window.addEventListener('popstate', function () { handleDeepLink('popstate'); });
