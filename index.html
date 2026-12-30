@@ -509,12 +509,10 @@
       margin-bottom: 22px;
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 0 3px var(--accent-emerald-soft);
+    .status-globe {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-emerald);
       flex-shrink: 0;
     }
 
@@ -1737,7 +1735,8 @@
       width: min(820px, calc(100vw - 32px));
       max-width: 820px;
       max-height: 90vh;
-      overflow-y: auto;
+      max-height: 90dvh;
+      overflow: hidden;
       border-radius: var(--radius-lg);
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
@@ -1746,6 +1745,11 @@
       inset: 0;
       height: fit-content;
       overscroll-behavior: contain;
+    }
+
+    dialog.modal-dialog[open] {
+      display: flex;
+      flex-direction: column;
     }
 
     dialog.modal-dialog:not([open]) {
@@ -1761,6 +1765,11 @@
 
     .modal-inner {
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-height: 90vh;
+      max-height: 90dvh;
     }
 
     .modal-dialog[data-case-theme="amber"] {
@@ -1794,8 +1803,10 @@
     }
 
     .modal-header {
+      flex-shrink: 0;
       padding: 26px 28px 20px;
-      background: radial-gradient(circle at 12% 0%, var(--modal-soft), transparent 68%);
+      background-color: var(--bg-elevated);
+      background-image: radial-gradient(circle at 12% 0%, var(--modal-soft), transparent 68%);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: flex-start;
@@ -1843,6 +1854,11 @@
     }
 
     .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 24px 28px 28px;
       display: flex;
       flex-direction: column;
@@ -1859,9 +1875,29 @@
       .modal-metrics {
         grid-template-columns: minmax(0, 1fr);
       }
-      .modal-header,
+      .modal-header {
+        padding: 14px 16px 12px;
+        gap: 10px;
+      }
+      .modal-header-main {
+        gap: 10px;
+        min-width: 0;
+      }
+      .modal-header .squircle-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      .modal-kicker {
+        font-size: 0.66rem;
+        line-height: 1.35;
+        margin-bottom: 3px;
+      }
+      .modal-title {
+        font-size: 1.06rem;
+      }
       .modal-body {
-        padding: 20px;
+        padding: 16px;
       }
     }
 
@@ -1912,9 +1948,162 @@
       display: block;
     }
 
+    .diagram-mobile {
+      display: none;
+    }
+
+    .diagram-box[data-dg-theme="amber"] { --dg-accent: #e5a93c; --dg-soft: #1c1912; }
+    .diagram-box[data-dg-theme="sky"] { --dg-accent: #38bdf8; --dg-soft: #0f213d; }
+    .diagram-box[data-dg-theme="indigo"] { --dg-accent: #818cf8; --dg-soft: #131936; }
+    .diagram-box[data-dg-theme="emerald"] { --dg-accent: #34d399; --dg-soft: #0c221c; }
+    .diagram-box[data-dg-theme="blue"] { --dg-accent: #60a5fa; --dg-soft: #0f2042; }
+    .diagram-box[data-dg-theme="coral"] { --dg-accent: #f97316; --dg-soft: #24130b; }
+
+    .dg-node {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #0c162b;
+      border: 1px solid color-mix(in srgb, var(--dg-accent) 48%, transparent);
+      text-align: center;
+    }
+
+    .dg-node.is-focus {
+      background: var(--dg-soft);
+      border-color: var(--dg-accent);
+      border-width: 1.5px;
+    }
+
+    .dg-node.is-outcome {
+      background: #0c162b;
+      border-color: rgba(52, 211, 153, 0.65);
+      border-width: 1.5px;
+    }
+
+    .dg-node-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--dg-accent);
+      line-height: 1.3;
+    }
+
+    .dg-node.is-outcome .dg-node-title {
+      color: #34d399;
+    }
+
+    .dg-node-sub {
+      font-size: 0.8rem;
+      color: #eef4fc;
+      line-height: 1.38;
+      margin-top: 3px;
+    }
+
+    .dg-node-detail {
+      font-size: 0.74rem;
+      color: #9fb2cc;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .dg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px dashed color-mix(in srgb, var(--dg-accent) 42%, transparent);
+      background: rgba(12, 22, 43, 0.45);
+    }
+
+    .dg-group-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0c162b;
+      border: 1px solid color-mix(in srgb, var(--dg-accent) 38%, transparent);
+      text-align: center;
+    }
+
+    .dg-group-title {
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: #eef4fc;
+      line-height: 1.3;
+    }
+
+    .dg-group-sub {
+      font-size: 0.73rem;
+      color: #9fb2cc;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .dg-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--dg-accent);
+      padding: 2px 0;
+    }
+
+    .dg-arrow-stem {
+      width: 1.5px;
+      height: 12px;
+      background: var(--dg-accent);
+    }
+
+    .dg-arrow.is-dashed .dg-arrow-stem {
+      background: none;
+      border-left: 1.5px dashed var(--dg-accent);
+    }
+
+    .dg-arrow svg {
+      width: 12px;
+      height: 8px;
+      display: block;
+      margin-top: -1px;
+    }
+
+    .dg-old {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #0c162b;
+      border: 1px solid rgba(111, 132, 163, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      line-height: 1.45;
+      color: #9fb2cc;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .dg-note {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(12, 34, 28, 0.6);
+      border: 1px dashed color-mix(in srgb, var(--dg-accent) 42%, transparent);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      line-height: 1.45;
+      color: #eef4fc;
+      text-align: center;
+    }
+
+    .dg-divider {
+      height: 0;
+      border-top: 1px dashed rgba(142, 163, 194, 0.32);
+      margin: 12px 0;
+    }
+
     @media (max-width: 640px) {
-      .diagram-box svg {
-        min-width: 540px;
+      .diagram-scroll {
+        display: none;
+      }
+      .diagram-mobile {
+        display: flex;
+        flex-direction: column;
       }
     }
 
@@ -1948,6 +2137,8 @@
     }
 
     .modal-footer {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
       padding: 16px 28px 22px;
       border-top: 1px solid var(--border-subtle);
       display: flex;
@@ -1955,6 +2146,29 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .modal-footer {
+        padding: 10px 14px 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .modal-footer .btn {
+        height: 38px;
+        padding: 0 12px;
+        font-size: 0.78rem;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .modal-footer:has(.case-tracks-text) {
+        flex-wrap: wrap;
+      }
+      .modal-footer:has(.case-tracks-text) .btn {
+        width: 100%;
+      }
     }
 
     .template-code {
@@ -2095,7 +2309,11 @@
 
       <div class="container hero-content">
         <div class="eyebrow-pill">
-          <span class="status-dot" aria-hidden="true"></span>
+          <svg class="status-globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
           <span>Hong Kong (Permanent Resident) · Available now · Open to APAC (Japan, Singapore, South Korea, Taiwan)</span>
         </div>
 
@@ -3432,6 +3650,17 @@
           ],
           diagramCaption: 'Consolidating three touchpoints into one shared upgrade flow (plus Experiment 1 results)',
           diagramSvg: '<svg role="img" aria-label="Architecture diagram showing Job Ad Entry Points, Partner Notifications, and Expired Ad APIs consolidating into One Reusable Upgrade Flow with feature eligibility and cloud events, with Experiment 1 delivering 2.8x control revenue, 30% above adoption target, and approval to scale" viewBox="0 0 720 155" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="16" width="165" height="34" rx="8" fill="#0c162b" stroke="#e5a93c" stroke-opacity="0.45"/><text x="92" y="37" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Job Ad Entry Points</text><rect x="10" y="61" width="165" height="34" rx="8" fill="#0c162b" stroke="#e5a93c" stroke-opacity="0.45"/><text x="92" y="82" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Partner Notifications</text><rect x="10" y="106" width="165" height="34" rx="8" fill="#0c162b" stroke="#e5a93c" stroke-opacity="0.45"/><text x="92" y="127" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Expired Ad APIs</text><path d="M175 33 L245 78 M175 78 L245 78 M175 123 L245 78" stroke="#e5a93c" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="245" y="42" width="215" height="72" rx="12" fill="#1c1912" stroke="#e5a93c" stroke-width="1.6"/><text x="352" y="72" fill="#e5a93c" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">ONE REUSABLE UPGRADE FLOW</text><text x="352" y="94" fill="#9fb2cc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Feature eligibility + cloud events</text><path d="M460 78 L525 78" stroke="#e5a93c" stroke-width="1.8"/><polygon points="525,73 534,78 525,83" fill="#e5a93c"/><rect x="536" y="32" width="174" height="92" rx="12" fill="#0c162b" stroke="#34d399" stroke-opacity="0.6"/><text x="623" y="62" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">EXPERIMENT 1 RESULT</text><text x="623" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">2.8x control revenue</text><text x="623" y="104" fill="#9fb2cc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">30% above target · Scale</text></svg>',
+          diagramMobile: [
+            { type: 'group', items: [
+              { title: 'Job Ad Entry Points' },
+              { title: 'Partner Notifications' },
+              { title: 'Expired Ad APIs' }
+            ]},
+            { type: 'arrow', dashed: true },
+            { type: 'node', title: 'One Reusable Upgrade Flow', sub: 'Feature eligibility + cloud events', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Experiment 1 Result', sub: '2.8x control revenue', detail: '30% above target · Scale', variant: 'outcome' }
+          ],
           sections: [
             { label: 'The Problem', text: 'A paid-ad upgrade project had been stuck between discovery and launch. Pricing, legal, and commercial teams couldn\'t agree on how it should work or how to test it safely.' },
             { label: 'Team & Constraints', text: 'I led a 10 to 15 person squad across engineering, design, analytics, and business analysis on JobsDB and JobStreet. We also had to get Pricing, Legal, Commercial, Finance, and go-to-market (GTM) teams aligned without risking existing revenue.' },
@@ -3454,6 +3683,13 @@
           ],
           diagramCaption: 'How behavioural discovery shifted conversion planning across APAC freemium markets',
           diagramSvg: '<svg role="img" aria-label="Flow diagram showing Databricks Discovery defining the hirer-level target, Cross-Domain Workshops aligning teams around it, and SEEK adopting it as a Company Goal that shaped roadmaps across APAC freemium markets" viewBox="0 0 720 140" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="34" width="195" height="72" rx="10" fill="#0c162b" stroke="#38bdf8" stroke-opacity="0.45"/><text x="111" y="63" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">DATABRICKS DISCOVERY</text><text x="111" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Data, benchmarks &amp; target</text><path d="M209 70 L256 70" stroke="#38bdf8" stroke-width="1.8"/><polygon points="256,65 265,70 256,75" fill="#38bdf8"/><rect x="267" y="34" width="195" height="72" rx="10" fill="#0f213d" stroke="#38bdf8" stroke-width="1.6"/><text x="364" y="63" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">CROSS-DOMAIN WORKSHOPS</text><text x="364" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Aligned teams on target</text><path d="M462 70 L509 70" stroke="#38bdf8" stroke-width="1.8"/><polygon points="509,65 518,70 509,75" fill="#38bdf8"/><rect x="520" y="34" width="186" height="72" rx="10" fill="#0c162b" stroke="#34d399" stroke-opacity="0.55"/><text x="613" y="63" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">COMPANY GOAL (APAC)</text><text x="613" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">Shaped roadmaps across domains</text></svg>',
+          diagramMobile: [
+            { type: 'node', title: 'Databricks Discovery', sub: 'Data, benchmarks & target' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Cross-Domain Workshops', sub: 'Aligned teams on target', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Company Goal (APAC)', sub: 'Shaped roadmaps across domains', variant: 'outcome' }
+          ],
           sections: [
             { label: 'The Problem', text: 'Teams were tracking conversion one job ad at a time. That made it harder to see whether free hirers were actually converting into paying customers across the full experience.' },
             { label: 'Team & Constraints', text: 'The shift needed buy-in across multiple product domains covering APAC freemium markets.' },
@@ -3476,6 +3712,13 @@
           ],
           diagramCaption: 'Customer discovery feeding controlled freemium tests across HK, SG, and MY',
           diagramSvg: '<svg role="img" aria-label="Flow diagram showing Hirer Discovery via interviews, surveys, and Databricks feeding 4+ Controlled Tests with zero guardrail breaches, delivering around 20% lift in in-product upgrade starts and +10% conversion on lifecycle emails" viewBox="0 0 720 140" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="34" width="195" height="72" rx="10" fill="#0c162b" stroke="#34d399" stroke-opacity="0.45"/><text x="111" y="63" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">HIRER DISCOVERY</text><text x="111" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Interviews, surveys, Databricks</text><path d="M209 70 L256 70" stroke="#34d399" stroke-width="1.8"/><polygon points="256,65 265,70 256,75" fill="#34d399"/><rect x="267" y="34" width="195" height="72" rx="10" fill="#0c221c" stroke="#34d399" stroke-width="1.6"/><text x="364" y="63" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">4+ CONTROLLED TESTS</text><text x="364" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Strict guardrails, 0 breaches</text><path d="M462 70 L509 70" stroke="#34d399" stroke-width="1.8"/><polygon points="509,65 518,70 509,75" fill="#34d399"/><rect x="520" y="28" width="186" height="84" rx="10" fill="#0c162b" stroke="#34d399" stroke-opacity="0.6"/><text x="613" y="54" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">CONVERSION LIFT</text><text x="613" y="75" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">~20% starts (in-product)</text><text x="613" y="95" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">+10% conv. (lifecycle emails)</text></svg>',
+          diagramMobile: [
+            { type: 'node', title: 'Hirer Discovery', sub: 'Interviews, surveys, Databricks' },
+            { type: 'arrow' },
+            { type: 'node', title: '4+ Controlled Tests', sub: 'Strict guardrails, 0 breaches', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Conversion Lift', sub: '~20% starts (in-product)', detail: '+10% conv. (lifecycle emails)', variant: 'outcome' }
+          ],
           sections: [
             { label: 'The Problem', text: 'During freemium rollouts in Hong Kong, Singapore, and Malaysia, free-tier hirers needed clearer nudges to make their first paid purchase without hurting marketplace health.' },
             { label: 'Team & Constraints', text: 'I supported commercial freemium goals across three APAC markets while keeping strict guardrails on ad quality and hirer experience.' },
@@ -3498,6 +3741,15 @@
           ],
           diagramCaption: 'Replacing slow product requirement documents (PRDs) with GitHub specs and clickable prototypes',
           diagramSvg: '<svg role="img" aria-label="Diagram comparing the old 2-month static PRD process with a 3-step AI workflow: GitHub SDD Spec in an AWS Kiro pilot with engineers, clickable human-checked Cursor prototype, and 3 weeks to build-ready scaled org-wide at SEEK, plus a separate note that the first feature built with this flow was a reusable ML upgrade-nudge service lifting conversion 16%" viewBox="0 0 720 174" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="12" width="692" height="38" rx="8" fill="#0c162b" stroke="#6f84a3" stroke-opacity="0.35"/><text x="32" y="35" fill="#9fb2cc" font-family="JetBrains Mono, monospace" font-size="11.2">OLD: Static PRDs + back-and-forth edge-case reviews  →  up to 2 months to build-ready</text><rect x="14" y="64" width="205" height="58" rx="10" fill="#131936" stroke="#818cf8" stroke-width="1.5"/><text x="116" y="88" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">1. GITHUB SDD SPEC</text><text x="116" y="108" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">AWS (Kiro) pilot, with engineers</text><path d="M219 93 L253 93" stroke="#818cf8" stroke-width="1.6"/><polygon points="253,88 262,93 253,98" fill="#818cf8"/><rect x="264" y="64" width="215" height="58" rx="10" fill="#131936" stroke="#818cf8" stroke-width="1.5"/><text x="371" y="88" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">2. CURSOR PROTOTYPE</text><text x="371" y="108" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">Clickable HTML, human-checked</text><path d="M479 93 L513 93" stroke="#818cf8" stroke-width="1.6"/><polygon points="513,88 522,93 513,98" fill="#818cf8"/><rect x="524" y="64" width="182" height="58" rx="10" fill="#0c162b" stroke="#34d399" stroke-width="1.5"/><text x="615" y="88" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">3. 3 WEEKS BUILD-READY</text><text x="615" y="108" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">Scaled org-wide at SEEK</text><rect x="14" y="134" width="692" height="28" rx="7" fill="#0c221c" stroke="#34d399" stroke-opacity="0.35" stroke-dasharray="4 3"/><text x="360" y="152" fill="#eef4fc" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle">First feature built with this flow: reusable ML upgrade-nudge service (+16% conversion vs control)</text></svg>',
+          diagramMobile: [
+            { type: 'old', text: 'OLD: Static PRDs + back-and-forth edge-case reviews → up to 2 months to build-ready' },
+            { type: 'node', title: '1. GitHub SDD Spec', sub: 'AWS (Kiro) pilot, with engineers', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: '2. Cursor Prototype', sub: 'Clickable HTML, human-checked', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: '3. 3 Weeks Build-Ready', sub: 'Scaled org-wide at SEEK', variant: 'outcome' },
+            { type: 'note', text: 'First feature built with this flow: reusable ML upgrade-nudge service (+16% conversion vs control)' }
+          ],
           sections: [
             { label: 'The Problem', text: 'Going from an idea to a build-ready engineering spec was taking up to 2 months. Long written documents hid edge cases until design or engineering started building.' },
             { label: 'Team & Constraints', text: 'We needed a way to use AI tools that engineers actually trusted on live monetisation work, without lowering review quality.' },
@@ -3520,6 +3772,15 @@
           ],
           diagramCaption: 'Three parallel growth levers that moved Career Hub from incubation to core across 4 Southeast Asian markets',
           diagramSvg: '<svg role="img" aria-label="Diagram showing three parallel growth levers feeding into Career Hub graduating to core at 1.5M+ MAU with over 20% of users viewing or interacting with posts: Core App Entry (+15% penetration), Local Groups (250K+ users, 2.5 groups per user), and Push & Web (20% push open rate, 250K month-1 web visits)" viewBox="0 0 720 155" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="14" width="290" height="36" rx="8" fill="#0c162b" stroke="#34d399" stroke-opacity="0.45"/><text x="159" y="36" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Core App Entry · +15% penetration</text><rect x="14" y="60" width="290" height="36" rx="8" fill="#0c162b" stroke="#34d399" stroke-opacity="0.45"/><text x="159" y="82" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Local Groups · 250K+ users (2.5 avg/user)</text><rect x="14" y="106" width="290" height="36" rx="8" fill="#0c162b" stroke="#34d399" stroke-opacity="0.45"/><text x="159" y="128" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">Push &amp; Web · 20% open · 250K web visits</text><path d="M304 32 L364 78 M304 78 L364 78 M304 124 L364 78" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="363,73 372,78 363,83" fill="#34d399"/><rect x="374" y="32" width="332" height="92" rx="12" fill="#0c221c" stroke="#34d399" stroke-width="1.6"/><text x="540" y="62" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11.5" text-anchor="middle">GRADUATED TO CORE</text><text x="540" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">1.5M+ MAU · &gt;20% viewing &amp; interacting</text><text x="540" y="104" fill="#9fb2cc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">First incubation product to graduate at SEEK</text></svg>',
+          diagramMobile: [
+            { type: 'group', items: [
+              { title: 'Core App Entry', sub: '+15% penetration' },
+              { title: 'Local Groups', sub: '250K+ users (2.5 avg/user)' },
+              { title: 'Push & Web', sub: '20% open · 250K web visits' }
+            ]},
+            { type: 'arrow', dashed: true },
+            { type: 'node', title: 'Graduated to Core', sub: '1.5M+ MAU · >20% viewing & interacting', detail: 'First incubation product to graduate at SEEK', variant: 'outcome' }
+          ],
           sections: [
             { label: 'The Problem', text: 'Most people only open a job app when they\'re actively looking for a new role. Career Hub started as an early bet to give people useful career discussions and peer Q&A between job searches.' },
             { label: 'Team & Constraints', text: 'I worked with a 25 to 30 person team across engineering, design, analytics, content, marketing, and social in Indonesia, the Philippines, Malaysia, and Singapore, with clear stage-gate targets to earn ongoing funding.' },
@@ -3542,6 +3803,15 @@
           ],
           diagramCaption: 'Two parallel tracks: growing mobile usage while de-risking the regional platform move',
           diagramSvg: '<svg role="img" aria-label="Diagram showing two parallel tracks: Track 1 has 30+ Experiments across 6 markets leading to Primary Growth Channel with +53% MAU on 3M+ MAU apps and Day 1 retention held flat at 44%. Track 2 has Platform Consolidation Prep with webview dry-runs and deep-link checks leading to a de-risked migration to the unified APAC app." viewBox="0 0 720 152" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="18" width="330" height="52" rx="10" fill="#0c162b" stroke="#60a5fa" stroke-opacity="0.5"/><text x="179" y="40" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">30+ EXPERIMENTS (6 MARKETS)</text><text x="179" y="58" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">iOS push (+10pp) · HK Chinese (+15pp Day 14)</text><path d="M344 44 L409 44" stroke="#60a5fa" stroke-width="1.8"/><polygon points="409,39 418,44 409,49" fill="#60a5fa"/><rect x="420" y="18" width="286" height="52" rx="10" fill="#0f2042" stroke="#60a5fa" stroke-width="1.6"/><text x="563" y="40" fill="#60a5fa" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">PRIMARY GROWTH CHANNEL</text><text x="563" y="58" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">+53% MAU (3M+ apps) · 44% D1 flat</text><rect x="14" y="86" width="330" height="52" rx="10" fill="#0c162b" stroke="#38bdf8" stroke-opacity="0.45"/><text x="179" y="108" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">CONSOLIDATION PREP</text><text x="179" y="126" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">Webview dry-runs + deep-link checks</text><path d="M344 112 L409 112" stroke="#38bdf8" stroke-width="1.8"/><polygon points="409,107 418,112 409,117" fill="#38bdf8"/><rect x="420" y="86" width="286" height="52" rx="10" fill="#0c162b" stroke="#34d399" stroke-opacity="0.55"/><text x="563" y="108" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">DE-RISKED MIGRATION</text><text x="563" y="126" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">Cleaner move to unified APAC app</text></svg>',
+          diagramMobile: [
+            { type: 'node', title: '30+ Experiments (6 Markets)', sub: 'iOS push (+10pp) · HK Chinese (+15pp Day 14)' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Primary Growth Channel', sub: '+53% MAU (3M+ apps) · 44% D1 flat', variant: 'focus' },
+            { type: 'divider' },
+            { type: 'node', title: 'Consolidation Prep', sub: 'Webview dry-runs + deep-link checks' },
+            { type: 'arrow' },
+            { type: 'node', title: 'De-Risked Migration', sub: 'Cleaner move to unified APAC app', variant: 'outcome' }
+          ],
           sections: [
             { label: 'The Problem', text: 'The JobsDB and JobStreet React Native apps needed strong growth across 6 Asian markets at the same time SEEK was moving everything onto one regional APAC platform.' },
             { label: 'Team & Constraints', text: 'I led mobile product for the JobsDB and JobStreet React Native apps across a 35+ person group split into 3 pods in 6 Asian markets, working with mostly outsourced engineering teams in Australia, Thailand, and India.' },
@@ -3564,6 +3834,15 @@
           ],
           diagramCaption: 'Combining 0-to-1 mobile delivery with a GDPR-compliant customer data platform',
           diagramSvg: '<svg role="img" aria-label="Architecture diagram showing two parallel streams feeding into the 0-to-1 launch in 7 months: iOS and Android App with 20+ Node.js and React Native PRs, and GDPR Data Platform with 10+ sources across Segment, Mixpanel, and ML. Launch delivered 20+ features, 15+ verified APIs, and 500+ QA tickets managed. Separate note: secured HK$2M+ in cloud and analytics startup credits." viewBox="0 0 720 162" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="16" width="280" height="46" rx="10" fill="#0c162b" stroke="#38bdf8" stroke-opacity="0.45"/><text x="154" y="36" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">IOS &amp; ANDROID APP</text><text x="154" y="53" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">20+ PRs in Node.js &amp; React Native</text><rect x="14" y="72" width="280" height="46" rx="10" fill="#0c162b" stroke="#38bdf8" stroke-opacity="0.45"/><text x="154" y="92" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">GDPR DATA PLATFORM</text><text x="154" y="109" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.2" text-anchor="middle">10+ sources · Segment, Mixpanel, ML</text><path d="M294 39 L354 67 M294 95 L354 67" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 3"/><polygon points="353,62 362,67 353,72" fill="#38bdf8"/><rect x="364" y="22" width="342" height="90" rx="12" fill="#0f213d" stroke="#34d399" stroke-width="1.6"/><text x="535" y="51" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">0-TO-1 LAUNCH IN 7 MONTHS</text><text x="535" y="73" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">20+ features · 15+ APIs verified</text><text x="535" y="93" fill="#9fb2cc" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">500+ QA tickets managed</text><rect x="14" y="128" width="692" height="24" rx="7" fill="#0c162b" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="4 3"/><text x="360" y="144" fill="#9fb2cc" font-family="JetBrains Mono, monospace" font-size="10.4" text-anchor="middle">Alongside delivery: secured HK$2M+ in cloud and analytics startup credits</text></svg>',
+          diagramMobile: [
+            { type: 'group', items: [
+              { title: 'iOS & Android App', sub: '20+ PRs in Node.js & React Native' },
+              { title: 'GDPR Data Platform', sub: '10+ sources · Segment, Mixpanel, ML' }
+            ]},
+            { type: 'arrow', dashed: true },
+            { type: 'node', title: '0-to-1 Launch in 7 Months', sub: '20+ features · 15+ APIs verified', detail: '500+ QA tickets managed', variant: 'outcome' },
+            { type: 'note', text: 'Alongside delivery: secured HK$2M+ in cloud and analytics startup credits' }
+          ],
           sections: [
             { label: 'The Problem', text: 'Weavit needed to take a new iOS and Android knowledge network from concept to live launch quickly, while putting reliable analytics and privacy-compliant data pipelines in place from day one.' },
             { label: 'Team & Constraints', text: 'I led a 6-person cross-functional team in Hong Kong on a lean startup budget, balancing rapid product discovery with hands-on technical execution.' },
@@ -3586,6 +3865,14 @@
           ],
           diagramCaption: 'Running computer vision models as live enterprise alerts across cloud and edge IoT',
           diagramSvg: '<svg role="img" aria-label="Architecture diagram showing Cloud and Edge Video across AWS, GCP, Jetson Nano, and Pi feeding 1,000+ Daily Detections analysed in MySQL, Grafana, and Metabase to deliver Live Enterprise Alerts at 99.9% uptime. Separate note: agile and scrum practices lifted team velocity 40%, and pitch competitions won HK$1M+." viewBox="0 0 720 154" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="22" width="195" height="72" rx="10" fill="#0c162b" stroke="#818cf8" stroke-opacity="0.5"/><text x="111" y="51" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">CLOUD &amp; EDGE VIDEO</text><text x="111" y="72" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">AWS, GCP, Jetson Nano, Pi</text><path d="M209 58 L256 58" stroke="#818cf8" stroke-width="1.8"/><polygon points="256,53 265,58 256,63" fill="#818cf8"/><rect x="267" y="22" width="195" height="72" rx="10" fill="#131936" stroke="#818cf8" stroke-width="1.6"/><text x="364" y="51" fill="#818cf8" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">1,000+ DAILY DETECTIONS</text><text x="364" y="72" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">MySQL, Grafana, Metabase</text><path d="M462 58 L509 58" stroke="#818cf8" stroke-width="1.8"/><polygon points="509,53 518,58 509,63" fill="#818cf8"/><rect x="520" y="22" width="186" height="72" rx="10" fill="#0c162b" stroke="#34d399" stroke-opacity="0.6"/><text x="613" y="51" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10.8" text-anchor="middle">LIVE ENTERPRISE ALERTS</text><text x="613" y="72" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">99.9% uptime</text><rect x="14" y="110" width="692" height="28" rx="7" fill="#0c162b" stroke="#818cf8" stroke-opacity="0.3" stroke-dasharray="4 3"/><text x="360" y="128" fill="#9fb2cc" font-family="JetBrains Mono, monospace" font-size="10.4" text-anchor="middle">Team &amp; funding: agile and scrum lifted velocity 40% · HK$1M+ pitch funding won</text></svg>',
+          diagramMobile: [
+            { type: 'node', title: 'Cloud & Edge Video', sub: 'AWS, GCP, Jetson Nano, Pi' },
+            { type: 'arrow' },
+            { type: 'node', title: '1,000+ Daily Detections', sub: 'MySQL, Grafana, Metabase', variant: 'focus' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Live Enterprise Alerts', sub: '99.9% uptime', variant: 'outcome' },
+            { type: 'note', text: 'Team & funding: agile and scrum lifted velocity 40% · HK$1M+ pitch funding won' }
+          ],
           sections: [
             { label: 'The Problem', text: 'We needed to turn raw computer vision models into reliable products that processed live video streams for real-time enterprise alerts.' },
             { label: 'Team & Constraints', text: 'I set product roadmaps, technical architecture, and delivery across a remote-first team of AI engineers, full-stack developers, DevOps, QA, and UI/UX designers.' },
@@ -3608,6 +3895,13 @@
           ],
           diagramCaption: 'Simpler invoice flows supported by steady release testing',
           diagramSvg: '<svg role="img" aria-label="Flow diagram showing Vipps Invoice consumer and B2B workflows supported by Testing and Metrics (UAT, Power BI, Google HEART), helping scale the platform from 200K to 1.5M MAU across 3.1M+ total users with 7x profit growth" viewBox="0 0 720 140" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="34" width="195" height="72" rx="10" fill="#0c162b" stroke="#f97316" stroke-opacity="0.5"/><text x="111" y="63" fill="#f97316" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">VIPPS INVOICE</text><text x="111" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="12" text-anchor="middle">Consumer &amp; B2B workflows</text><path d="M209 70 L256 70" stroke="#f97316" stroke-width="1.8"/><polygon points="256,65 265,70 256,75" fill="#f97316"/><rect x="267" y="34" width="195" height="72" rx="10" fill="#0c162b" stroke="#f97316" stroke-opacity="0.5"/><text x="364" y="63" fill="#f97316" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">TESTING &amp; METRICS</text><text x="364" y="84" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">UAT, Power BI, Google HEART</text><path d="M462 70 L509 70" stroke="#f97316" stroke-width="1.8"/><polygon points="509,65 518,70 509,75" fill="#f97316"/><rect x="520" y="28" width="186" height="84" rx="12" fill="#24130b" stroke="#f97316" stroke-width="1.6"/><text x="613" y="54" fill="#f97316" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">PLATFORM SCALE</text><text x="613" y="75" fill="#eef4fc" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">200K → 1.5M MAU</text><text x="613" y="95" fill="#9fb2cc" font-family="Inter, sans-serif" font-size="10.8" text-anchor="middle">3.1M+ total users · 7x profit</text></svg>',
+          diagramMobile: [
+            { type: 'node', title: 'Vipps Invoice', sub: 'Consumer & B2B workflows' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Testing & Metrics', sub: 'UAT, Power BI, Google HEART' },
+            { type: 'arrow' },
+            { type: 'node', title: 'Platform Scale', sub: '200K → 1.5M MAU', detail: '3.1M+ total users · 7x profit', variant: 'focus' }
+          ],
           sections: [
             { label: 'The Problem', text: 'As Vipps grew quickly across Norway, paying invoices in the app needed simpler flows for both people and businesses, without cutting corners on bank-level reliability.' },
             { label: 'Team & Constraints', text: 'I joined through DNB Bank\'s Product and Innovation Graduate Programme and owned the Vipps Invoice roadmap with a 15+ person team across product, engineering, and business development.' },
@@ -3733,6 +4027,7 @@
           modalClose.focus({ preventScroll: true });
         }
         modalDialog.scrollTop = 0;
+        modalBody.scrollTop = 0;
       }
 
       function openCaseModal(caseId, source) {
@@ -3754,7 +4049,26 @@
           return '<div class="modal-metric-box"><div class="modal-metric-label">' + m.label + '</div><div class="modal-metric-value">' + m.value + '</div></div>';
         }).join('') + '</div>';
 
-        const diagramHtml = '<div class="diagram-box"><div class="diagram-caption">' + item.diagramCaption + '</div><div class="diagram-scroll">' + item.diagramSvg + '</div></div>';
+        function renderMobileDiagram(steps) {
+          if (!steps || !steps.length) return '';
+          return '<div class="diagram-mobile">' + steps.map(function (s) {
+            if (s.type === 'old') return '<div class="dg-old">' + s.text + '</div>';
+            if (s.type === 'note') return '<div class="dg-note">' + s.text + '</div>';
+            if (s.type === 'divider') return '<div class="dg-divider"></div>';
+            if (s.type === 'arrow') {
+              return '<div class="dg-arrow' + (s.dashed ? ' is-dashed' : '') + '" aria-hidden="true"><span class="dg-arrow-stem"></span><svg viewBox="0 0 12 8" fill="none"><polygon points="6,8 12,0 0,0" fill="currentColor"/></svg></div>';
+            }
+            if (s.type === 'group') {
+              return '<div class="dg-group">' + s.items.map(function (it) {
+                return '<div class="dg-group-item"><div class="dg-group-title">' + it.title + '</div>' + (it.sub ? '<div class="dg-group-sub">' + it.sub + '</div>' : '') + '</div>';
+              }).join('') + '</div>';
+            }
+            const cls = 'dg-node' + (s.variant === 'focus' ? ' is-focus' : s.variant === 'outcome' ? ' is-outcome' : '');
+            return '<div class="' + cls + '"><div class="dg-node-title">' + s.title + '</div>' + (s.sub ? '<div class="dg-node-sub">' + s.sub + '</div>' : '') + (s.detail ? '<div class="dg-node-detail">' + s.detail + '</div>' : '') + '</div>';
+          }).join('') + '</div>';
+        }
+
+        const diagramHtml = '<div class="diagram-box" data-dg-theme="' + item.theme + '"><div class="diagram-caption">' + item.diagramCaption + '</div><div class="diagram-scroll">' + item.diagramSvg + '</div>' + renderMobileDiagram(item.diagramMobile) + '</div>';
 
         const sectionsHtml = '<div class="case-sections">' + item.sections.map(function (s) {
           return '<div class="case-section-item"><div class="case-section-label">' + s.label + '</div><div class="case-section-text">' + s.text + '</div></div>';
